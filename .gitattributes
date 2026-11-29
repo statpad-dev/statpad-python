@@ -1,0 +1,5 @@
+* text=auto eol=lf
+src/statpad/_generated/** linguist-generated=true
+openapi.yaml linguist-generated=true
+uv.lock linguist-generated=true
+tests/samples/** linguist-vendored=true
