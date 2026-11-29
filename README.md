@@ -129,9 +129,9 @@ These are the codes most applications handle:
 
 ## Retries and timeouts
 
-The client retries `rate_limited`, `internal` and `unavailable` responses, plus network errors and timeouts, up to two times. It waits the number of seconds in the `Retry-After` header when the response has one, and otherwise backs off exponentially with random jitter. It never retries `quota_exhausted`, because the allowance comes back only when the billing period renews. Every Statpad endpoint is a read, so a retry never repeats a write.
+The client retries 500 and 503 responses whatever their body, 429 responses unless the code is `quota_exhausted`, and network errors and timeouts, up to two times. It waits the number of seconds in the `Retry-After` header when that is a usable number, and otherwise backs off exponentially with random jitter. It never retries `quota_exhausted`, because the allowance comes back only when the billing period renews. Every Statpad endpoint is a read, so a retry never repeats a write.
 
-Each attempt times out after 30 seconds, or 10 seconds to connect. Pass `max_retries` to change the retry limit, or `0` to turn retries off, and `timeout` to change the limit for each attempt: seconds, an `httpx.Timeout`, or `None` to wait forever. Because a timed-out attempt is retried, a call can take up to `max_retries + 1` timeouts plus the waits between them. `with_options` changes either for some calls, sharing the client's connections:
+The timeouts are httpx's, applied per operation: 10 seconds to connect, and 30 seconds for each read, write and wait for a pooled connection. They aren't a deadline for the whole call, because the read timeout restarts with each chunk of the response and a timed-out attempt is retried. Pass `max_retries` to change the retry limit, or `0` to turn retries off, and `timeout` to change the timeouts: seconds for all four, an `httpx.Timeout`, or `None` to wait forever. `with_options` changes either for some calls, sharing the client's connections:
 
 ```python
 statpad = Statpad(timeout=10, max_retries=3)
@@ -195,11 +195,11 @@ See [Rate limits](https://statpad.dev/docs/get-started/rate-limits) for how the 
 | --- | --- | --- |
 | `api_key` | `STATPAD_API_KEY` | Your Statpad API key. The client sends it as `Authorization: Bearer <key>`. It raises `ValueError` when there is none. |
 | `base_url` | `https://api.statpad.dev` | The API's address. |
-| `timeout` | 30 seconds, 10 to connect | The limit for each attempt. |
+| `timeout` | 30 seconds, 10 to connect | httpx's connect, read, write and pool timeouts. |
 | `max_retries` | `2` | How many times to retry a failed request. |
 | `http_client` | A new `httpx.Client` | The client to send requests through, for proxies, event hooks or tests. Pass an `httpx.AsyncClient` to `AsyncStatpad`. |
 
-Use the client as a context manager, or call `close()`, to close its connections. It doesn't close an `http_client` you pass.
+Use `with Statpad()` or call `close()`, or `async with AsyncStatpad()` or `await close()`, to close the client's connections. It doesn't close an `http_client` you pass.
 
 `statpad.get(path, path_params=..., query=...)` sends a GET to any API path with the client's key, retries and errors, for an endpoint this version doesn't have a method for yet.
 

@@ -33,4 +33,4 @@ When the API's spec changes, a pull request named "Sync the OpenAPI spec" appear
 
 ## Releases
 
-Releases aren't automated yet. To cut one, update `__version__` in `src/statpad/_version.py`, merge the change, run `scripts/check.sh` and publish the wheel and sdist from `dist/`.
+To cut a release, update `__version__` in `src/statpad/_version.py` and merge the change, then publish a GitHub release tagged `v<version>`. `.github/workflows/release.yml` checks that the tag matches `__version__`, runs `scripts/check.sh`, and uploads the wheel and sdist to PyPI with trusted publishing from the `pypi` environment, so no PyPI token is stored in the repository. The first release needs a trusted publisher on PyPI for the project `statpad` (owner `statpad-dev`, repository `statpad-python`, workflow `release.yml`, environment `pypi`), added as a pending publisher before the project exists; see https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/. Publish the docs page at https://statpad.dev/docs/python-sdk before a release, because the Documentation URL is baked into its metadata.

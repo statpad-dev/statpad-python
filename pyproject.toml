@@ -28,7 +28,7 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://statpad.dev/docs"
-Documentation = "https://statpad.dev/docs/sdk"
+Documentation = "https://statpad.dev/docs/python-sdk"
 Repository = "https://github.com/statpad-dev/statpad-python"
 Issues = "https://github.com/statpad-dev/statpad-python/issues"
 
