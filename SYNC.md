@@ -42,7 +42,7 @@ jobs:
           repository: statpad-dev/statpad-python
           path: sdk
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           working-directory: sdk
       - name: Copy the spec into statpad-python and regenerate its client
