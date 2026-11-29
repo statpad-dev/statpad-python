@@ -1,0 +1,548 @@
+{
+  "game_id": "01a1e5f6-6d6c-730b-995a-c3fd2a14a9a2",
+  "period_scores": [],
+  "players": [
+    {
+      "game_id": "01a1e5f6-6d6c-730b-995a-c3fd2a14a9a2",
+      "player_id": "01a1e5f6-6d6c-7320-99e2-18cbcea17972",
+      "stats": {
+        "basketball": {
+          "blocks": 0,
+          "points": 12,
+          "steals": 2,
+          "assists": 2,
+          "minutes": 28,
+          "rebounds": 2,
+          "turnovers": 0,
+          "plus_minus": 5,
+          "personal_fouls": 1,
+          "field_goals_att": 10,
+          "free_throws_att": 0,
+          "field_goals_made": 5,
+          "free_throws_made": 0,
+          "three_points_att": 5,
+          "three_points_made": 2,
+          "defensive_rebounds": 2,
+          "offensive_rebounds": 0
+        }
+      },
+      "team_id": "01a1e5f6-6d6c-7317-aa8c-05b49e4d6cc0",
+      "version": 1
+    },
+    {
+      "game_id": "01a1e5f6-6d6c-730b-995a-c3fd2a14a9a2",
+      "player_id": "01a1e5f6-6d6c-7324-8f62-4e5e54027f34",
+      "stats": {
+        "basketball": {
+          "blocks": 0,
+          "points": 4,
+          "steals": 1,
+          "assists": 3,
+          "minutes": 32,
+          "rebounds": 3,
+          "turnovers": 3,
+          "plus_minus": 0,
+          "personal_fouls": 5,
+          "field_goals_att": 6,
+          "free_throws_att": 0,
+          "field_goals_made": 2,
+          "free_throws_made": 0,
+          "three_points_att": 1,
+          "three_points_made": 0,
+          "defensive_rebounds": 0,
+          "offensive_rebounds": 3
+        }
+      },
+      "team_id": "01a1e5f6-6d6c-7317-aa8c-05b49e4d6cc0",
+      "version": 1
+    },
+    {
+      "game_id": "01a1e5f6-6d6c-730b-995a-c3fd2a14a9a2",
+      "player_id": "01a1e5f6-6d6c-7328-806a-7ad583f7b8d1",
+      "stats": {
+        "basketball": {
+          "blocks": 1,
+          "points": 21,
+          "steals": 1,
+          "assists": 4,
+          "minutes": 30,
+          "rebounds": 10,
+          "turnovers": 4,
+          "plus_minus": -3,
+          "personal_fouls": 2,
+          "field_goals_att": 12,
+          "free_throws_att": 6,
+          "field_goals_made": 8,
+          "free_throws_made": 5,
+          "three_points_att": 0,
+          "three_points_made": 0,
+          "defensive_rebounds": 7,
+          "offensive_rebounds": 3
+        }
+      },
+      "team_id": "01a1e5f6-6d6c-7317-aa8c-05b49e4d6cc0",
+      "version": 1
+    },
+    {
+      "game_id": "01a1e5f6-6d6c-730b-995a-c3fd2a14a9a2",
+      "player_id": "01a1e5f6-6d6c-732c-9a75-827f62749464",
+      "stats": {
+        "basketball": {
+          "blocks": 1,
+          "points": 6,
+          "steals": 3,
+          "assists": 1,
+          "minutes": 23,
+          "rebounds": 0,
+          "turnovers": 1,
+          "plus_minus": -3,
+          "personal_fouls": 0,
+          "field_goals_att": 5,
+          "free_throws_att": 0,
+          "field_goals_made": 2,
+          "free_throws_made": 0,
+          "three_points_att": 5,
+          "three_points_made": 2,
+          "defensive_rebounds": 0,
+          "offensive_rebounds": 0
+        }
+      },
+      "team_id": "01a1e5f6-6d6c-7317-aa8c-05b49e4d6cc0",
+      "version": 1
+    },
+    {
+      "game_id": "01a1e5f6-6d6c-730b-995a-c3fd2a14a9a2",
+      "player_id": "01a1e5f6-6d6c-7330-88c4-2601c03382e7",
+      "stats": {
+        "basketball": {
+          "blocks": 2,
+          "points": 32,
+          "steals": 5,
+          "assists": 10,
+          "minutes": 39,
+          "rebounds": 8,
+          "turnovers": 6,
+          "plus_minus": 4,
+          "personal_fouls": 2,
+          "field_goals_att": 22,
+          "free_throws_att": 7,
+          "field_goals_made": 11,
+          "free_throws_made": 7,
+          "three_points_att": 11,
+          "three_points_made": 3,
+          "defensive_rebounds": 8,
+          "offensive_rebounds": 0
+        }
+      },
+      "team_id": "01a1e5f6-6d6c-7317-aa8c-05b49e4d6cc0",
+      "version": 1
+    },
+    {
+      "game_id": "01a1e5f6-6d6c-730b-995a-c3fd2a14a9a2",
+      "player_id": "01a1e5f6-6d6c-7336-9098-164b14cd9503",
+      "stats": {
+        "basketball": {
+          "blocks": 1,
+          "points": 4,
+          "steals": 1,
+          "assists": 0,
+          "minutes": 13,
+          "rebounds": 2,
+          "turnovers": 0,
+          "plus_minus": 7,
+          "personal_fouls": 2,
+          "field_goals_att": 2,
+          "free_throws_att": 0,
+          "field_goals_made": 2,
+          "free_throws_made": 0,
+          "three_points_att": 0,
+          "three_points_made": 0,
+          "defensive_rebounds": 2,
+          "offensive_rebounds": 0
+        }
+      },
+      "team_id": "01a1e5f6-6d6c-7317-aa8c-05b49e4d6cc0",
+      "version": 1
+    },
+    {
+      "game_id": "01a1e5f6-6d6c-730b-995a-c3fd2a14a9a2",
+      "player_id": "01a1e5f6-6d6c-733a-a20b-942e2e05aca4",
+      "stats": {
+        "basketball": {
+          "blocks": 1,
+          "points": 23,
+          "steals": 1,
+          "assists": 3,
+          "minutes": 32,
+          "rebounds": 8,
+          "turnovers": 0,
+          "plus_minus": 20,
+          "personal_fouls": 1,
+          "field_goals_att": 13,
+          "free_throws_att": 4,
+          "field_goals_made": 7,
+          "free_throws_made": 4,
+          "three_points_att": 8,
+          "three_points_made": 5,
+          "defensive_rebounds": 7,
+          "offensive_rebounds": 1
+        }
+      },
+      "team_id": "01a1e5f6-6d6c-7317-aa8c-05b49e4d6cc0",
+      "version": 1
+    },
+    {
+      "game_id": "01a1e5f6-6d6c-730b-995a-c3fd2a14a9a2",
+      "player_id": "01a1e5f6-6d6c-733e-99e4-a08ec510816f",
+      "stats": {
+        "basketball": {
+          "blocks": 0,
+          "points": 2,
+          "steals": 1,
+          "assists": 1,
+          "minutes": 7,
+          "rebounds": 2,
+          "turnovers": 0,
+          "plus_minus": 5,
+          "personal_fouls": 0,
+          "field_goals_att": 2,
+          "free_throws_att": 0,
+          "field_goals_made": 1,
+          "free_throws_made": 0,
+          "three_points_att": 0,
+          "three_points_made": 0,
+          "defensive_rebounds": 2,
+          "offensive_rebounds": 0
+        }
+      },
+      "team_id": "01a1e5f6-6d6c-7317-aa8c-05b49e4d6cc0",
+      "version": 1
+    },
+    {
+      "game_id": "01a1e5f6-6d6c-730b-995a-c3fd2a14a9a2",
+      "player_id": "01a1e5f6-6d6c-7342-bffd-a1c74b494794",
+      "stats": {
+        "basketball": {
+          "blocks": 0,
+          "points": 18,
+          "steals": 1,
+          "assists": 6,
+          "minutes": 27,
+          "rebounds": 2,
+          "turnovers": 1,
+          "plus_minus": 7,
+          "personal_fouls": 1,
+          "field_goals_att": 11,
+          "free_throws_att": 6,
+          "field_goals_made": 6,
+          "free_throws_made": 3,
+          "three_points_att": 4,
+          "three_points_made": 3,
+          "defensive_rebounds": 1,
+          "offensive_rebounds": 1
+        }
+      },
+      "team_id": "01a1e5f6-6d6c-7317-aa8c-05b49e4d6cc0",
+      "version": 1
+    },
+    {
+      "game_id": "01a1e5f6-6d6c-730b-995a-c3fd2a14a9a2",
+      "player_id": "01a1e5f6-6d6c-7346-a000-4c6d78e1c7a0",
+      "stats": {
+        "basketball": {
+          "blocks": 0,
+          "points": 2,
+          "steals": 0,
+          "assists": 0,
+          "minutes": 7,
+          "rebounds": 3,
+          "turnovers": 0,
+          "plus_minus": 8,
+          "personal_fouls": 2,
+          "field_goals_att": 2,
+          "free_throws_att": 0,
+          "field_goals_made": 1,
+          "free_throws_made": 0,
+          "three_points_att": 1,
+          "three_points_made": 0,
+          "defensive_rebounds": 3,
+          "offensive_rebounds": 0
+        }
+      },
+      "team_id": "01a1e5f6-6d6c-7317-aa8c-05b49e4d6cc0",
+      "version": 1
+    },
+    {
+      "game_id": "01a1e5f6-6d6c-730b-995a-c3fd2a14a9a2",
+      "player_id": "01a1e5f6-6d6c-735a-80b8-5687fdb6155d",
+      "stats": {
+        "basketball": {
+          "blocks": 0,
+          "points": 16,
+          "steals": 1,
+          "assists": 3,
+          "minutes": 30,
+          "rebounds": 9,
+          "turnovers": 1,
+          "plus_minus": 9,
+          "personal_fouls": 1,
+          "field_goals_att": 11,
+          "free_throws_att": 4,
+          "field_goals_made": 6,
+          "free_throws_made": 2,
+          "three_points_att": 5,
+          "three_points_made": 2,
+          "defensive_rebounds": 8,
+          "offensive_rebounds": 1
+        }
+      },
+      "team_id": "01a1e5f6-6d6c-7312-8095-49b16b3b06a5",
+      "version": 1
+    },
+    {
+      "game_id": "01a1e5f6-6d6c-730b-995a-c3fd2a14a9a2",
+      "player_id": "01a1e5f6-6d6c-735e-867d-569bf6372db1",
+      "stats": {
+        "basketball": {
+          "blocks": 0,
+          "points": 15,
+          "steals": 2,
+          "assists": 4,
+          "minutes": 38,
+          "rebounds": 7,
+          "turnovers": 4,
+          "plus_minus": 5,
+          "personal_fouls": 0,
+          "field_goals_att": 14,
+          "free_throws_att": 4,
+          "field_goals_made": 6,
+          "free_throws_made": 3,
+          "three_points_att": 3,
+          "three_points_made": 0,
+          "defensive_rebounds": 6,
+          "offensive_rebounds": 1
+        }
+      },
+      "team_id": "01a1e5f6-6d6c-7312-8095-49b16b3b06a5",
+      "version": 1
+    },
+    {
+      "game_id": "01a1e5f6-6d6c-730b-995a-c3fd2a14a9a2",
+      "player_id": "01a1e5f6-6d6c-7362-b790-a9e20906cd96",
+      "stats": {
+        "basketball": {
+          "blocks": 2,
+          "points": 20,
+          "steals": 2,
+          "assists": 4,
+          "minutes": 34,
+          "rebounds": 4,
+          "turnovers": 0,
+          "plus_minus": -14,
+          "personal_fouls": 3,
+          "field_goals_att": 19,
+          "free_throws_att": 4,
+          "field_goals_made": 6,
+          "free_throws_made": 4,
+          "three_points_att": 14,
+          "three_points_made": 4,
+          "defensive_rebounds": 4,
+          "offensive_rebounds": 0
+        }
+      },
+      "team_id": "01a1e5f6-6d6c-7312-8095-49b16b3b06a5",
+      "version": 1
+    },
+    {
+      "game_id": "01a1e5f6-6d6c-730b-995a-c3fd2a14a9a2",
+      "player_id": "01a1e5f6-6d6c-7366-8285-1dd3181fda82",
+      "stats": {
+        "basketball": {
+          "blocks": 0,
+          "points": 10,
+          "steals": 4,
+          "assists": 8,
+          "minutes": 31,
+          "rebounds": 6,
+          "turnovers": 1,
+          "plus_minus": 9,
+          "personal_fouls": 3,
+          "field_goals_att": 4,
+          "free_throws_att": 2,
+          "field_goals_made": 4,
+          "free_throws_made": 1,
+          "three_points_att": 1,
+          "three_points_made": 1,
+          "defensive_rebounds": 2,
+          "offensive_rebounds": 4
+        }
+      },
+      "team_id": "01a1e5f6-6d6c-7312-8095-49b16b3b06a5",
+      "version": 1
+    },
+    {
+      "game_id": "01a1e5f6-6d6c-730b-995a-c3fd2a14a9a2",
+      "player_id": "01a1e5f6-6d6c-736a-beb4-29cabc88d024",
+      "stats": {
+        "basketball": {
+          "blocks": 0,
+          "points": 8,
+          "steals": 2,
+          "assists": 4,
+          "minutes": 24,
+          "rebounds": 3,
+          "turnovers": 4,
+          "plus_minus": 3,
+          "personal_fouls": 3,
+          "field_goals_att": 5,
+          "free_throws_att": 4,
+          "field_goals_made": 2,
+          "free_throws_made": 3,
+          "three_points_att": 2,
+          "three_points_made": 1,
+          "defensive_rebounds": 2,
+          "offensive_rebounds": 1
+        }
+      },
+      "team_id": "01a1e5f6-6d6c-7312-8095-49b16b3b06a5",
+      "version": 1
+    },
+    {
+      "game_id": "01a1e5f6-6d6c-730b-995a-c3fd2a14a9a2",
+      "player_id": "01a1e5f6-6d6c-736e-97f8-8d2d78c8aee4",
+      "stats": {
+        "basketball": {
+          "blocks": 1,
+          "points": 0,
+          "steals": 0,
+          "assists": 0,
+          "minutes": 4,
+          "rebounds": 0,
+          "turnovers": 0,
+          "plus_minus": -10,
+          "personal_fouls": 0,
+          "field_goals_att": 0,
+          "free_throws_att": 0,
+          "field_goals_made": 0,
+          "free_throws_made": 0,
+          "three_points_att": 0,
+          "three_points_made": 0,
+          "defensive_rebounds": 0,
+          "offensive_rebounds": 0
+        }
+      },
+      "team_id": "01a1e5f6-6d6c-7312-8095-49b16b3b06a5",
+      "version": 1
+    },
+    {
+      "game_id": "01a1e5f6-6d6c-730b-995a-c3fd2a14a9a2",
+      "player_id": "01a1e5f6-6d6c-7372-97d4-7a79ae0124ef",
+      "stats": {
+        "basketball": {
+          "blocks": 1,
+          "points": 5,
+          "steals": 0,
+          "assists": 1,
+          "minutes": 14,
+          "rebounds": 5,
+          "turnovers": 2,
+          "plus_minus": -9,
+          "personal_fouls": 0,
+          "field_goals_att": 3,
+          "free_throws_att": 0,
+          "field_goals_made": 2,
+          "free_throws_made": 0,
+          "three_points_att": 1,
+          "three_points_made": 1,
+          "defensive_rebounds": 2,
+          "offensive_rebounds": 3
+        }
+      },
+      "team_id": "01a1e5f6-6d6c-7312-8095-49b16b3b06a5",
+      "version": 1
+    },
+    {
+      "game_id": "01a1e5f6-6d6c-730b-995a-c3fd2a14a9a2",
+      "player_id": "01a1e5f6-6d6c-7376-8ed9-c63251c0fd34",
+      "stats": {
+        "basketball": {
+          "blocks": 1,
+          "points": 21,
+          "steals": 0,
+          "assists": 4,
+          "minutes": 24,
+          "rebounds": 0,
+          "turnovers": 3,
+          "plus_minus": -13,
+          "personal_fouls": 4,
+          "field_goals_att": 15,
+          "free_throws_att": 2,
+          "field_goals_made": 8,
+          "free_throws_made": 2,
+          "three_points_att": 5,
+          "three_points_made": 3,
+          "defensive_rebounds": 0,
+          "offensive_rebounds": 0
+        }
+      },
+      "team_id": "01a1e5f6-6d6c-7312-8095-49b16b3b06a5",
+      "version": 1
+    },
+    {
+      "game_id": "01a1e5f6-6d6c-730b-995a-c3fd2a14a9a2",
+      "player_id": "01a1e5f6-6d6c-737a-87c8-d4acf81ed2e4",
+      "stats": {
+        "basketball": {
+          "blocks": 1,
+          "points": 4,
+          "steals": 1,
+          "assists": 2,
+          "minutes": 18,
+          "rebounds": 3,
+          "turnovers": 1,
+          "plus_minus": -19,
+          "personal_fouls": 3,
+          "field_goals_att": 6,
+          "free_throws_att": 2,
+          "field_goals_made": 1,
+          "free_throws_made": 1,
+          "three_points_att": 6,
+          "three_points_made": 1,
+          "defensive_rebounds": 2,
+          "offensive_rebounds": 1
+        }
+      },
+      "team_id": "01a1e5f6-6d6c-7312-8095-49b16b3b06a5",
+      "version": 1
+    },
+    {
+      "game_id": "01a1e5f6-6d6c-730b-995a-c3fd2a14a9a2",
+      "player_id": "01a1e5f6-6d6c-737d-b7e4-177353b65b23",
+      "stats": {
+        "basketball": {
+          "blocks": 0,
+          "points": 15,
+          "steals": 0,
+          "assists": 3,
+          "minutes": 23,
+          "rebounds": 3,
+          "turnovers": 3,
+          "plus_minus": -11,
+          "personal_fouls": 1,
+          "field_goals_att": 11,
+          "free_throws_att": 1,
+          "field_goals_made": 5,
+          "free_throws_made": 1,
+          "three_points_att": 7,
+          "three_points_made": 4,
+          "defensive_rebounds": 2,
+          "offensive_rebounds": 1
+        }
+      },
+      "team_id": "01a1e5f6-6d6c-7312-8095-49b16b3b06a5",
+      "version": 1
+    }
+  ],
+  "seq": 515,
+  "teams": []
+}

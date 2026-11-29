@@ -1,0 +1,458 @@
+[
+  {
+    "league": "bundesliga",
+    "dir": "bundesliga-cologne-leverkusen",
+    "title": "Bayer Leverkusen at FC Cologne",
+    "game_id": "01a1eee7-1df8-7381-bfe8-a421ee6599ba",
+    "kickoff": "2026-11-08T14:30:00Z",
+    "status": "complete",
+    "final_score": {
+      "away": {
+        "team": "Bayer Leverkusen",
+        "alias": "B04",
+        "score": 2
+      },
+      "home": {
+        "team": "FC Cologne",
+        "alias": "KOE",
+        "score": 1
+      }
+    },
+    "changes": 164,
+    "plays": 82,
+    "files": [
+      {
+        "name": "boxscore.json",
+        "bytes": 26395
+      },
+      {
+        "name": "game.json",
+        "bytes": 2407
+      },
+      {
+        "name": "plays.json",
+        "bytes": 106677
+      },
+      {
+        "name": "roster.json",
+        "bytes": 32344
+      }
+    ]
+  },
+  {
+    "league": "epl",
+    "dir": "epl-man-utd-aston-villa",
+    "title": "Aston Villa at Manchester United",
+    "game_id": "01a1eee7-199e-7db2-99d7-b07cfeb058aa",
+    "kickoff": "2026-11-08T16:30:00Z",
+    "status": "complete",
+    "final_score": {
+      "away": {
+        "team": "Aston Villa",
+        "alias": "AVL",
+        "score": 4
+      },
+      "home": {
+        "team": "Manchester United",
+        "alias": "MAN",
+        "score": 4
+      }
+    },
+    "changes": 188,
+    "plays": 106,
+    "files": [
+      {
+        "name": "boxscore.json",
+        "bytes": 26395
+      },
+      {
+        "name": "game.json",
+        "bytes": 2388
+      },
+      {
+        "name": "plays.json",
+        "bytes": 136739
+      },
+      {
+        "name": "roster.json",
+        "bytes": 32210
+      }
+    ]
+  },
+  {
+    "league": "laliga",
+    "dir": "laliga-atletico-barcelona",
+    "title": "Barcelona at Atlético Madrid",
+    "game_id": "01a1eee7-1bdf-702b-8360-47135038548d",
+    "kickoff": "2026-11-08T20:00:00Z",
+    "status": "complete",
+    "final_score": {
+      "away": {
+        "team": "Barcelona",
+        "alias": "BAR",
+        "score": 2
+      },
+      "home": {
+        "team": "Atlético Madrid",
+        "alias": "ATM",
+        "score": 1
+      }
+    },
+    "changes": 184,
+    "plays": 90,
+    "files": [
+      {
+        "name": "boxscore.json",
+        "bytes": 30334
+      },
+      {
+        "name": "game.json",
+        "bytes": 2391
+      },
+      {
+        "name": "plays.json",
+        "bytes": 117611
+      },
+      {
+        "name": "roster.json",
+        "bytes": 37033
+      }
+    ]
+  },
+  {
+    "league": "ligue1",
+    "dir": "ligue1-lens-marseille",
+    "title": "Marseille at Lens",
+    "game_id": "01a1eee7-2275-7305-bb90-f97b3198f1b2",
+    "kickoff": "2026-11-08T19:45:00Z",
+    "status": "complete",
+    "final_score": {
+      "away": {
+        "team": "Marseille",
+        "alias": "OLM",
+        "score": 2
+      },
+      "home": {
+        "team": "Lens",
+        "alias": "RCL",
+        "score": 1
+      }
+    },
+    "changes": 161,
+    "plays": 79,
+    "files": [
+      {
+        "name": "boxscore.json",
+        "bytes": 26395
+      },
+      {
+        "name": "game.json",
+        "bytes": 2370
+      },
+      {
+        "name": "plays.json",
+        "bytes": 102839
+      },
+      {
+        "name": "roster.json",
+        "bytes": 32333
+      }
+    ]
+  },
+  {
+    "league": "nba",
+    "dir": "nba-lakers-at-hawks",
+    "title": "Lakers at Hawks",
+    "game_id": "01a1e5f6-6d6c-730b-995a-c3fd2a14a9a2",
+    "kickoff": "2026-11-10T00:00:00Z",
+    "status": "complete",
+    "final_score": {
+      "away": {
+        "team": "Lakers",
+        "alias": "LAL",
+        "score": 124
+      },
+      "home": {
+        "team": "Hawks",
+        "alias": "ATL",
+        "score": 114
+      }
+    },
+    "changes": 515,
+    "plays": 467,
+    "files": [
+      {
+        "name": "boxscore.json",
+        "bytes": 15324
+      },
+      {
+        "name": "game.json",
+        "bytes": 2069
+      },
+      {
+        "name": "plays.json",
+        "bytes": 568941
+      },
+      {
+        "name": "roster.json",
+        "bytes": 20620
+      }
+    ]
+  },
+  {
+    "league": "ncaab",
+    "dir": "ncaab-wagner-at-uconn",
+    "title": "Seahawks at Huskies",
+    "game_id": "01a1e5f6-6f5a-7a6d-93d9-d7dcd8643670",
+    "kickoff": "2026-11-10T00:00:00Z",
+    "status": "complete",
+    "final_score": {
+      "away": {
+        "team": "Seahawks",
+        "alias": "WAG",
+        "score": 41
+      },
+      "home": {
+        "team": "Huskies",
+        "alias": "CONN",
+        "score": 83
+      }
+    },
+    "changes": 524,
+    "plays": 467,
+    "files": [
+      {
+        "name": "boxscore.json",
+        "bytes": 19133
+      },
+      {
+        "name": "game.json",
+        "bytes": 2091
+      },
+      {
+        "name": "plays.json",
+        "bytes": 539593
+      },
+      {
+        "name": "roster.json",
+        "bytes": 22943
+      }
+    ]
+  },
+  {
+    "league": "ncaaf",
+    "dir": "ncaaf-arkansas-at-auburn",
+    "title": "Razorbacks at Tigers",
+    "game_id": "01a1e731-de65-7f3d-ad77-6d83c8faac2c",
+    "kickoff": "2026-11-07T17:45:00Z",
+    "status": "complete",
+    "final_score": {
+      "away": {
+        "team": "Razorbacks",
+        "alias": "ARK",
+        "score": 23
+      },
+      "home": {
+        "team": "Tigers",
+        "alias": "AUB",
+        "score": 26
+      }
+    },
+    "changes": 363,
+    "plays": 197,
+    "files": [
+      {
+        "name": "boxscore.json",
+        "bytes": 31338
+      },
+      {
+        "name": "game.json",
+        "bytes": 2232
+      },
+      {
+        "name": "play-groups.json",
+        "bytes": 15861
+      },
+      {
+        "name": "plays.json",
+        "bytes": 324825
+      },
+      {
+        "name": "roster.json",
+        "bytes": 56386
+      }
+    ]
+  },
+  {
+    "league": "nfl",
+    "dir": "nfl-bills-at-vikings",
+    "title": "Bills at Vikings",
+    "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+    "kickoff": "2026-11-10T01:15:00Z",
+    "status": "complete",
+    "final_score": {
+      "away": {
+        "team": "Bills",
+        "alias": "BUF",
+        "score": 23
+      },
+      "home": {
+        "team": "Vikings",
+        "alias": "MIN",
+        "score": 6
+      }
+    },
+    "changes": 1277,
+    "plays": 187,
+    "files": [
+      {
+        "name": "boxscore.json",
+        "bytes": 34225
+      },
+      {
+        "name": "changes.ndjson",
+        "bytes": 859360
+      },
+      {
+        "name": "game-live.json",
+        "bytes": 2222
+      },
+      {
+        "name": "game.json",
+        "bytes": 2209
+      },
+      {
+        "name": "play-groups.json",
+        "bytes": 15862
+      },
+      {
+        "name": "plays.json",
+        "bytes": 230198
+      },
+      {
+        "name": "roster.json",
+        "bytes": 54713
+      }
+    ]
+  },
+  {
+    "league": "nhl",
+    "dir": "nhl-panthers-at-capitals",
+    "title": "Panthers at Capitals",
+    "game_id": "01a1e5f6-713e-7a47-b1d5-dbb74e828b61",
+    "kickoff": "2026-11-07T17:30:00Z",
+    "status": "complete",
+    "final_score": {
+      "away": {
+        "team": "Panthers",
+        "alias": "FLA",
+        "score": 3
+      },
+      "home": {
+        "team": "Capitals",
+        "alias": "WSH",
+        "score": 4
+      }
+    },
+    "changes": 411,
+    "plays": 333,
+    "files": [
+      {
+        "name": "boxscore.json",
+        "bytes": 32087
+      },
+      {
+        "name": "game.json",
+        "bytes": 2129
+      },
+      {
+        "name": "plays.json",
+        "bytes": 425688
+      },
+      {
+        "name": "roster.json",
+        "bytes": 30397
+      }
+    ]
+  },
+  {
+    "league": "seriea",
+    "dir": "seriea-fiorentina-juventus",
+    "title": "Juventus at Fiorentina",
+    "game_id": "01a1eee7-2026-7e82-a0ed-d75d91c7ed06",
+    "kickoff": "2026-11-08T19:45:00Z",
+    "status": "complete",
+    "final_score": {
+      "away": {
+        "team": "Juventus",
+        "alias": "JUV",
+        "score": 2
+      },
+      "home": {
+        "team": "Fiorentina",
+        "alias": "FIO",
+        "score": 2
+      }
+    },
+    "changes": 212,
+    "plays": 122,
+    "files": [
+      {
+        "name": "boxscore.json",
+        "bytes": 29017
+      },
+      {
+        "name": "game.json",
+        "bytes": 2380
+      },
+      {
+        "name": "plays.json",
+        "bytes": 155145
+      },
+      {
+        "name": "roster.json",
+        "bytes": 35467
+      }
+    ]
+  },
+  {
+    "league": "wnba",
+    "dir": "wnba-dream-at-valkyries",
+    "title": "Dream at Valkyries",
+    "game_id": "01a1fa5b-91e2-7c5d-9852-12ce6dca5d62",
+    "kickoff": "2026-11-01T00:00:00Z",
+    "status": "complete",
+    "final_score": {
+      "away": {
+        "team": "Dream",
+        "alias": "ATL",
+        "score": 63
+      },
+      "home": {
+        "team": "Valkyries",
+        "alias": "GS",
+        "score": 68
+      }
+    },
+    "changes": 418,
+    "plays": 374,
+    "files": [
+      {
+        "name": "boxscore.json",
+        "bytes": 11517
+      },
+      {
+        "name": "game.json",
+        "bytes": 2229
+      },
+      {
+        "name": "plays.json",
+        "bytes": 456881
+      },
+      {
+        "name": "roster.json",
+        "bytes": 21394
+      }
+    ]
+  }
+]

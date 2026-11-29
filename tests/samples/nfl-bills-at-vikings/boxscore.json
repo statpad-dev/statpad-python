@@ -1,0 +1,1305 @@
+{
+  "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+  "period_scores": [],
+  "players": [
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6a34-7d37-9df2-1af5f673a1ee",
+      "stats": {
+        "kick_returns": {
+          "yards": 58,
+          "longest": 58,
+          "returns": 1,
+          "touchdowns": 0,
+          "yards_per_return": 58
+        },
+        "punt_returns": {
+          "yards": 11,
+          "longest": 6,
+          "returns": 2,
+          "touchdowns": 0,
+          "yards_per_return": 5.5
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 4
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6a34-7d38-b6cf-e0883b03230d",
+      "stats": {
+        "defensive": {
+          "sacks": 1,
+          "qb_hits": 1,
+          "tackles": 4,
+          "touchdowns": 0,
+          "solo_tackles": 2,
+          "passes_defended": 0,
+          "tackles_for_loss": 1
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 4
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6a50-7073-a4ee-cd29ec7b55a3",
+      "stats": {
+        "receiving": {
+          "yards": 0,
+          "longest": 0,
+          "targets": 1,
+          "receptions": 0,
+          "touchdowns": 0,
+          "yards_per_reception": 0
+        },
+        "rushing": {
+          "att": 31,
+          "yards": 107,
+          "longest": 11,
+          "touchdowns": 1,
+          "yards_per_attempt": 3.5
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 34
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6a50-7074-8734-c62ca093a817",
+      "stats": {
+        "defensive": {
+          "sacks": 1,
+          "qb_hits": 1,
+          "tackles": 5,
+          "touchdowns": 0,
+          "solo_tackles": 2,
+          "passes_defended": 1,
+          "tackles_for_loss": 1
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 8
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6a56-7ac4-924d-589fbe6e012c",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 9,
+          "touchdowns": 0,
+          "solo_tackles": 3,
+          "passes_defended": 0,
+          "tackles_for_loss": 1
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 11
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6a68-7e3c-b977-32d574ae17cf",
+      "stats": {
+        "fumbles": {
+          "lost": 1,
+          "fumbles": 1,
+          "recovered": 0
+        },
+        "passing": {
+          "att": 31,
+          "sacks": 4,
+          "yards": 234,
+          "rating": 87.3,
+          "touchdowns": 1,
+          "completions": 21,
+          "interceptions": 1,
+          "sack_yards_lost": 29,
+          "yards_per_attempt": 7.5
+        },
+        "rushing": {
+          "att": 6,
+          "yards": 15,
+          "longest": 7,
+          "touchdowns": 0,
+          "yards_per_attempt": 2.5
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 46
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6a86-7d4d-9750-24cdcc0135cd",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 1,
+          "touchdowns": 0,
+          "solo_tackles": 1,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        },
+        "punting": {
+          "punts": 5,
+          "yards": 228,
+          "longest": 48,
+          "inside_20": 0,
+          "touchbacks": 2,
+          "gross_average": 45.6
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 7
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6a9e-7b1f-96e2-3131d5686f53",
+      "stats": {
+        "receiving": {
+          "yards": 5,
+          "longest": 5,
+          "targets": 1,
+          "receptions": 1,
+          "touchdowns": 0,
+          "yards_per_reception": 5
+        },
+        "rushing": {
+          "att": 5,
+          "yards": 16,
+          "longest": 5,
+          "touchdowns": 0,
+          "yards_per_attempt": 3.2
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 7
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6aa3-7316-993a-bbdff89cd65a",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 3,
+          "tackles": 2,
+          "touchdowns": 0,
+          "solo_tackles": 1,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 5
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6aa3-7317-92a9-d122365116ae",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 1,
+          "tackles": 1,
+          "touchdowns": 0,
+          "solo_tackles": 0,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 2
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6ab0-77e6-8715-113377c99b3d",
+      "stats": {
+        "fumbles": {
+          "lost": 1,
+          "fumbles": 1,
+          "recovered": 0
+        },
+        "passing": {
+          "att": 25,
+          "sacks": 1,
+          "yards": 81,
+          "rating": 8.9,
+          "touchdowns": 0,
+          "completions": 8,
+          "interceptions": 2,
+          "sack_yards_lost": 6,
+          "yards_per_attempt": 3.2
+        },
+        "rushing": {
+          "att": 1,
+          "yards": 0,
+          "longest": 0,
+          "touchdowns": 0,
+          "yards_per_attempt": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 31
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6ab0-77e7-9053-3fe06ad859bf",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 1,
+          "touchdowns": 0,
+          "solo_tackles": 1,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        },
+        "receiving": {
+          "yards": 33,
+          "longest": 14,
+          "targets": 7,
+          "receptions": 4,
+          "touchdowns": 0,
+          "yards_per_reception": 8.3
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 8
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6ac5-7b9d-b49b-9f1a96bc2808",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 1,
+          "tackles": 6,
+          "touchdowns": 0,
+          "solo_tackles": 2,
+          "passes_defended": 2,
+          "tackles_for_loss": 0
+        },
+        "interceptions": {
+          "yards": 5,
+          "touchdowns": 0,
+          "interceptions": 1
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 10
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6ac5-7b9e-b206-8d5f268c134f",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 4,
+          "touchdowns": 0,
+          "solo_tackles": 3,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 4
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6ada-747f-9659-f78ac0876ccc",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 1,
+          "touchdowns": 0,
+          "solo_tackles": 1,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        },
+        "receiving": {
+          "yards": 2,
+          "longest": 2,
+          "targets": 1,
+          "receptions": 1,
+          "touchdowns": 0,
+          "yards_per_reception": 2
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 2
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6ada-7480-842c-2355f77e3023",
+      "stats": {
+        "punting": {
+          "punts": 5,
+          "yards": 240,
+          "longest": 66,
+          "inside_20": 4,
+          "touchbacks": 0,
+          "gross_average": 48
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 5
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6b17-7d80-9ceb-91c7df18d196",
+      "stats": {
+        "defensive": {
+          "sacks": 1,
+          "qb_hits": 4,
+          "tackles": 4,
+          "touchdowns": 0,
+          "solo_tackles": 2,
+          "passes_defended": 0,
+          "tackles_for_loss": 1
+        },
+        "fumbles": {
+          "lost": 0,
+          "fumbles": 0,
+          "recovered": 1
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 12
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6b1c-7d66-8893-b49907366fb3",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 6,
+          "touchdowns": 0,
+          "solo_tackles": 5,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 6
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6b2a-7e5c-abc0-3ee2155734c5",
+      "stats": {
+        "receiving": {
+          "yards": 17,
+          "longest": 11,
+          "targets": 6,
+          "receptions": 3,
+          "touchdowns": 0,
+          "yards_per_reception": 5.7
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 6
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6b2a-7e5d-8de9-6f5b1efc5372",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 12,
+          "touchdowns": 0,
+          "solo_tackles": 6,
+          "passes_defended": 2,
+          "tackles_for_loss": 1
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 18
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6b42-7361-81ad-7876b30fa807",
+      "stats": {
+        "receiving": {
+          "yards": 25,
+          "longest": 15,
+          "targets": 5,
+          "receptions": 3,
+          "touchdowns": 0,
+          "yards_per_reception": 8.3
+        },
+        "rushing": {
+          "att": 1,
+          "yards": 11,
+          "longest": 11,
+          "touchdowns": 0,
+          "yards_per_attempt": 11
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 6
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6b42-7362-be92-b15230bff82c",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 4,
+          "touchdowns": 0,
+          "solo_tackles": 3,
+          "passes_defended": 1,
+          "tackles_for_loss": 0
+        },
+        "interceptions": {
+          "yards": 54,
+          "touchdowns": 0,
+          "interceptions": 1
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 8
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6b54-73ab-9344-aea39667463a",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 1,
+          "touchdowns": 0,
+          "solo_tackles": 1,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 1
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6b81-745e-80e8-339209c67259",
+      "stats": {
+        "receiving": {
+          "yards": 58,
+          "longest": 22,
+          "targets": 4,
+          "receptions": 4,
+          "touchdowns": 0,
+          "yards_per_reception": 14.5
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 5
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6b81-745f-9b30-93e134770645",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 4,
+          "touchdowns": 0,
+          "solo_tackles": 2,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 5
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6b97-7991-8ba9-08d31e7b1e50",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 5,
+          "touchdowns": 0,
+          "solo_tackles": 2,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 8
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6bf3-7a7d-9250-0ca852394ecf",
+      "stats": {
+        "receiving": {
+          "yards": 36,
+          "longest": 36,
+          "targets": 2,
+          "receptions": 2,
+          "touchdowns": 0,
+          "yards_per_reception": 18
+        },
+        "rushing": {
+          "att": 1,
+          "yards": 1,
+          "longest": 1,
+          "touchdowns": 0,
+          "yards_per_attempt": 1
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 3
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6bf3-7a7e-9166-04fe71def6bc",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 1,
+          "tackles": 8,
+          "touchdowns": 0,
+          "solo_tackles": 3,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 11
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6c1b-7562-81da-c23f4fd09059",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 1,
+          "touchdowns": 0,
+          "solo_tackles": 1,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 1
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6c7b-7b2e-bc88-b1c1ef2e6545",
+      "stats": {
+        "receiving": {
+          "yards": 58,
+          "longest": 24,
+          "targets": 11,
+          "receptions": 3,
+          "touchdowns": 0,
+          "yards_per_reception": 19.3
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 11
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6cc9-72ac-bd75-204ddf294e3d",
+      "stats": {
+        "defensive": {
+          "sacks": 1,
+          "qb_hits": 3,
+          "tackles": 1,
+          "touchdowns": 0,
+          "solo_tackles": 1,
+          "passes_defended": 1,
+          "tackles_for_loss": 1
+        },
+        "fumbles": {
+          "lost": 0,
+          "fumbles": 0,
+          "recovered": 1
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 4
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6d02-7c2a-906e-a2a4aab415e3",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 2,
+          "touchdowns": 0,
+          "solo_tackles": 1,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 2
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6d15-7415-8614-da47420d227c",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 5,
+          "touchdowns": 0,
+          "solo_tackles": 2,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 10
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6d45-7f1a-be60-162af94c62e1",
+      "stats": {
+        "receiving": {
+          "yards": 28,
+          "longest": 12,
+          "targets": 3,
+          "receptions": 3,
+          "touchdowns": 0,
+          "yards_per_reception": 9.3
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 5
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6d73-7dea-afb7-3feb3cee2cea",
+      "stats": {
+        "receiving": {
+          "yards": 37,
+          "longest": 12,
+          "targets": 5,
+          "receptions": 4,
+          "touchdowns": 0,
+          "yards_per_reception": 9.3
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 5
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6dad-7d36-832e-c32b211b560d",
+      "stats": {
+        "kicking": {
+          "points": 11,
+          "field_goal_pct": 100,
+          "field_goals_made": 3,
+          "extra_points_made": 2,
+          "longest_field_goal": 52,
+          "field_goal_attempts": 3,
+          "extra_point_attempts": 2
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 5
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6df0-72ec-a39e-d82a4ab261fd",
+      "stats": {
+        "defensive": {
+          "sacks": 0.5,
+          "qb_hits": 1,
+          "tackles": 5,
+          "touchdowns": 0,
+          "solo_tackles": 0,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 7
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6e2d-7454-bc46-43ce9e182d72",
+      "stats": {
+        "fumbles": {
+          "lost": 0,
+          "fumbles": 1,
+          "recovered": 0
+        },
+        "kick_returns": {
+          "yards": 124,
+          "longest": 35,
+          "returns": 4,
+          "touchdowns": 0,
+          "yards_per_return": 31
+        },
+        "punt_returns": {
+          "yards": 12,
+          "longest": 12,
+          "returns": 1,
+          "touchdowns": 0,
+          "yards_per_return": 12
+        },
+        "receiving": {
+          "yards": 6,
+          "longest": 6,
+          "targets": 4,
+          "receptions": 1,
+          "touchdowns": 0,
+          "yards_per_reception": 6
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 11
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6e2d-7455-bd9e-ddfab9dabb8d",
+      "stats": {
+        "fumbles": {
+          "lost": 0,
+          "fumbles": 0,
+          "recovered": 1
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 1
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6e3f-7f30-92ab-f10c1a8a2755",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 3,
+          "touchdowns": 0,
+          "solo_tackles": 1,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 4
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6e47-79a8-a547-220daaf2db77",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 3,
+          "touchdowns": 0,
+          "solo_tackles": 0,
+          "passes_defended": 1,
+          "tackles_for_loss": 0
+        },
+        "interceptions": {
+          "yards": 0,
+          "touchdowns": 0,
+          "interceptions": 1
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 7
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6e47-79a9-8c58-0fcb31f9d50c",
+      "stats": {
+        "receiving": {
+          "yards": 7,
+          "longest": 4,
+          "targets": 3,
+          "receptions": 2,
+          "touchdowns": 0,
+          "yards_per_reception": 3.5
+        },
+        "rushing": {
+          "att": 6,
+          "yards": 35,
+          "longest": 11,
+          "touchdowns": 0,
+          "yards_per_attempt": 5.8
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 9
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6e6c-76be-a07b-fda15d8ac17c",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 0,
+          "touchdowns": 0,
+          "solo_tackles": 0,
+          "passes_defended": 1,
+          "tackles_for_loss": 0
+        },
+        "rushing": {
+          "att": 3,
+          "yards": -2,
+          "longest": 0,
+          "touchdowns": 0,
+          "yards_per_attempt": -0.7
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 4
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6e8c-7417-a0b8-8bc576bae3bb",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 2,
+          "touchdowns": 0,
+          "solo_tackles": 2,
+          "passes_defended": 1,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 3
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6f0f-77ae-868d-69a30fbde63e",
+      "stats": {
+        "receiving": {
+          "yards": 0,
+          "longest": 0,
+          "targets": 1,
+          "receptions": 0,
+          "touchdowns": 0,
+          "yards_per_reception": 0
+        },
+        "rushing": {
+          "att": 2,
+          "yards": 2,
+          "longest": 2,
+          "touchdowns": 0,
+          "yards_per_attempt": 1
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 4
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6f3b-7529-bb33-4e8840f5637c",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 1,
+          "tackles": 2,
+          "touchdowns": 0,
+          "solo_tackles": 1,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 4
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-6fab-7997-8d19-9c14d93250d0",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 1,
+          "touchdowns": 0,
+          "solo_tackles": 0,
+          "passes_defended": 1,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 2
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-710b-74b5-ad12-7a218db48973",
+      "stats": {
+        "defensive": {
+          "sacks": 0.5,
+          "qb_hits": 2,
+          "tackles": 5,
+          "touchdowns": 0,
+          "solo_tackles": 2,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 7
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-724d-7198-bbbe-0f8b9f135cd1",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 2,
+          "touchdowns": 0,
+          "solo_tackles": 2,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 2
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-74fb-757d-8d0d-b1781e83ccf6",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 1,
+          "touchdowns": 0,
+          "solo_tackles": 1,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 1
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-7520-77ce-843a-d34cb0153bda",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 1,
+          "touchdowns": 0,
+          "solo_tackles": 1,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 1
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-75a7-70a0-bd4b-52ac3b81c3cf",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 4,
+          "touchdowns": 0,
+          "solo_tackles": 3,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 5
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-75c6-7784-a1f5-e62d428c72ec",
+      "stats": {
+        "kicking": {
+          "points": 6,
+          "field_goal_pct": 100,
+          "field_goals_made": 2,
+          "extra_points_made": 0,
+          "longest_field_goal": 53,
+          "field_goal_attempts": 2,
+          "extra_point_attempts": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 2
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-766a-7cb2-9e19-46cada8f6db1",
+      "stats": {
+        "receiving": {
+          "yards": 8,
+          "longest": 8,
+          "targets": 1,
+          "receptions": 1,
+          "touchdowns": 0,
+          "yards_per_reception": 8
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 1
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-7819-7b4e-9bf6-9151003ec4b7",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 1,
+          "touchdowns": 0,
+          "solo_tackles": 1,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        },
+        "receiving": {
+          "yards": 25,
+          "longest": 25,
+          "targets": 1,
+          "receptions": 1,
+          "touchdowns": 1,
+          "yards_per_reception": 25
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 2
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-793b-734e-a3d0-d8443a7d7e89",
+      "stats": {
+        "receiving": {
+          "yards": 28,
+          "longest": 16,
+          "targets": 3,
+          "receptions": 2,
+          "touchdowns": 0,
+          "yards_per_reception": 14
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 3
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-7951-7b84-8bf5-d8f936a07f98",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 2,
+          "touchdowns": 0,
+          "solo_tackles": 2,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 2
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-7dd5-7af6-9ec9-c0345f78f79e",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 2,
+          "touchdowns": 0,
+          "solo_tackles": 2,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 2
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-7dfa-7b27-8c8e-3fc56056717b",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 1,
+          "touchdowns": 0,
+          "solo_tackles": 0,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 1
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-80b0-7214-9f1a-22e40447fdbc",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 3,
+          "touchdowns": 0,
+          "solo_tackles": 3,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 3
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-823a-7b51-8013-4df4c3b0b251",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 2,
+          "touchdowns": 0,
+          "solo_tackles": 0,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 3
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-849e-7e21-af10-f91fe617b848",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 1,
+          "touchdowns": 0,
+          "solo_tackles": 1,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 1
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-8c46-7d4f-836d-ef70c8dd9f52",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 2,
+          "touchdowns": 0,
+          "solo_tackles": 1,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 3
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-aa81-7383-849c-77a1d3abfaa6",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 1,
+          "touchdowns": 0,
+          "solo_tackles": 0,
+          "passes_defended": 1,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 2
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-ad3f-7007-b4a1-fb7005fb8e25",
+      "stats": {
+        "passing": {
+          "att": 7,
+          "sacks": 1,
+          "yards": 58,
+          "rating": 101.2,
+          "touchdowns": 0,
+          "completions": 6,
+          "interceptions": 0,
+          "sack_yards_lost": 6,
+          "yards_per_attempt": 8.3
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 7
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-ad62-7e16-a9b2-28f3b74899ae",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 1,
+          "touchdowns": 0,
+          "solo_tackles": 1,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 1
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-ae5f-79ba-bbd3-34d5fa7b1351",
+      "stats": {
+        "defensive": {
+          "sacks": 1,
+          "qb_hits": 1,
+          "tackles": 1,
+          "touchdowns": 0,
+          "solo_tackles": 1,
+          "passes_defended": 0,
+          "tackles_for_loss": 1
+        }
+      },
+      "team_id": "01a1d60f-67be-7bdf-ac2f-bcdeeac1da68",
+      "version": 1
+    },
+    {
+      "game_id": "01a1d60f-67be-7bdd-83f4-53286521d9bb",
+      "player_id": "01a1d60f-afd2-7452-9b69-70bcdeaa28f4",
+      "stats": {
+        "defensive": {
+          "sacks": 0,
+          "qb_hits": 0,
+          "tackles": 1,
+          "touchdowns": 0,
+          "solo_tackles": 0,
+          "passes_defended": 0,
+          "tackles_for_loss": 0
+        }
+      },
+      "team_id": "01a1d60f-67be-7bde-8a86-89128cd484ca",
+      "version": 1
+    }
+  ],
+  "seq": 1277,
+  "teams": []
+}
