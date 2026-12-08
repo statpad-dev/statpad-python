@@ -97,6 +97,16 @@ for page in paginate(statpad.play_by_play.list_plays, "nfl", game_id):
 
 It passes your arguments through and adds each page's `next_cursor` as `cursor`. It yields whole pages instead of single items, because each page also carries the teams or players its items refer to. It accepts only methods that page by cursor, so mypy and Pyright reject `list_game_changes`, which pages by sequence number, and at run time it raises `TypeError`. With `AsyncStatpad`, use `paginate_async` and `async for`.
 
+## Period labels
+
+`period_label` turns a live state's `period` into the label a scoreboard shows, such as `2nd quarter`, `Top 9th`, `OT` or `Shootout`. It reads the league's `period_kind` and `regulation_periods` from `list_leagues`, and the game's `game_type`. It returns None when the period is null.
+
+```python
+from statpad import period_label
+
+label = period_label(league, game, live_state)  # "4th quarter"
+```
+
 ## Errors
 
 A request that gets an error response from the API raises a `StatpadError`, or the subclass for its `code`. Branch on the class or the `code`, which stay stable. The `title` and `detail` fields are for people and can change.

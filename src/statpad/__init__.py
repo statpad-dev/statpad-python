@@ -22,6 +22,7 @@ from ._errors import (
     UnavailableError,
 )
 from ._pagination import CursorPage, paginate, paginate_async
+from ._period import period_label
 from ._response import APIResponse, RateLimit
 from ._version import __version__
 
@@ -47,4 +48,5 @@ __all__ = [
     "__version__",
     "paginate",
     "paginate_async",
+    "period_label",
 ]
