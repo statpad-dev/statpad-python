@@ -49,4 +49,3 @@ def test_the_operation_list_matches_the_typescript_sdk() -> None:
         "league_news",
         "changes",
     }
-    assert len({operation_id for _, operation_id in OPERATIONS}) == 18
