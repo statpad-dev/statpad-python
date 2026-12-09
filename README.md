@@ -63,7 +63,7 @@ Each method returns an `APIResponse`. Its `data` is the parsed body and its `res
 | Attribute | Methods |
 | --- | --- |
 | `leagues` | `list_leagues` |
-| `games` | `list_games`, `get_game`, `list_game_roster` |
+| `games` | `list_games`, `get_game`, `list_game_roster`, `list_weeks` |
 | `play_by_play` | `list_plays`, `list_play_groups` |
 | `statistics` | `get_box_score`, `list_player_stats`, `list_leaders` |
 | `teams` | `list_teams`, `get_team`, `get_team_roster`, `get_depth_chart` |
