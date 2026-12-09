@@ -95,6 +95,8 @@ from ._generated.models import (
     TransactionList,
     Venue,
     Version,
+    WeekList,
+    WeekSchedule,
 )
 
 __all__ = [
@@ -191,4 +193,6 @@ __all__ = [
     "TransactionList",
     "Venue",
     "Version",
+    "WeekList",
+    "WeekSchedule",
 ]

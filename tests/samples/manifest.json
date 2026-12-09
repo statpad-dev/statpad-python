@@ -27,7 +27,7 @@
       },
       {
         "name": "game.json",
-        "bytes": 2407
+        "bytes": 2627
       },
       {
         "name": "plays.json",
@@ -67,7 +67,7 @@
       },
       {
         "name": "game.json",
-        "bytes": 2388
+        "bytes": 2612
       },
       {
         "name": "plays.json",
@@ -107,7 +107,7 @@
       },
       {
         "name": "game.json",
-        "bytes": 2391
+        "bytes": 2609
       },
       {
         "name": "plays.json",
@@ -147,7 +147,7 @@
       },
       {
         "name": "game.json",
-        "bytes": 2370
+        "bytes": 2564
       },
       {
         "name": "plays.json",
@@ -187,7 +187,7 @@
       },
       {
         "name": "game.json",
-        "bytes": 2365
+        "bytes": 2561
       },
       {
         "name": "play-groups.json",
@@ -231,7 +231,7 @@
       },
       {
         "name": "game.json",
-        "bytes": 2069
+        "bytes": 2266
       },
       {
         "name": "plays.json",
@@ -271,7 +271,7 @@
       },
       {
         "name": "game.json",
-        "bytes": 2091
+        "bytes": 2286
       },
       {
         "name": "plays.json",
@@ -287,7 +287,7 @@
     "league": "ncaaf",
     "dir": "ncaaf-arkansas-at-auburn",
     "title": "Razorbacks at Tigers",
-    "game_id": "01a1e731-de65-7f3d-ad77-6d83c8faac2c",
+    "game_id": "01a25765-c8ce-79e5-9b74-2c790b4e0da4",
     "kickoff": "2026-11-07T17:45:00Z",
     "status": "complete",
     "final_score": {
@@ -311,15 +311,15 @@
       },
       {
         "name": "game.json",
-        "bytes": 2232
+        "bytes": 2568
       },
       {
         "name": "play-groups.json",
-        "bytes": 15861
+        "bytes": 16461
       },
       {
         "name": "plays.json",
-        "bytes": 324825
+        "bytes": 336218
       },
       {
         "name": "roster.json",
@@ -355,15 +355,15 @@
       },
       {
         "name": "changes.ndjson",
-        "bytes": 859360
+        "bytes": 861760
       },
       {
         "name": "game-live.json",
-        "bytes": 2222
+        "bytes": 2418
       },
       {
         "name": "game.json",
-        "bytes": 2209
+        "bytes": 2405
       },
       {
         "name": "play-groups.json",
@@ -407,7 +407,7 @@
       },
       {
         "name": "game.json",
-        "bytes": 2129
+        "bytes": 2330
       },
       {
         "name": "plays.json",
@@ -447,7 +447,7 @@
       },
       {
         "name": "game.json",
-        "bytes": 2380
+        "bytes": 2584
       },
       {
         "name": "plays.json",
@@ -487,7 +487,7 @@
       },
       {
         "name": "game.json",
-        "bytes": 2229
+        "bytes": 2429
       },
       {
         "name": "plays.json",
