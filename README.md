@@ -176,7 +176,7 @@ while True:
 
 ## Conditional requests
 
-Reads of a game, its plays, roster and box score, and of teams, players and injuries return an `ETag` header. Pass it back as `if_none_match`, and if nothing changed the API answers 304 with no body. The client doesn't raise on a 304. It returns `data` as `None` and `not_modified` as `True`:
+Reads of a game, its plays, roster and box score, of a league's games and weeks, and of teams, players and injuries return an `ETag` header. Pass it back as `if_none_match`, and if nothing changed the API answers 304 with no body. The client doesn't raise on a 304. It returns `data` as `None` and `not_modified` as `True`:
 
 ```python
 first = statpad.statistics.get_box_score("nfl", game_id)
@@ -185,7 +185,7 @@ following = statpad.statistics.get_box_score("nfl", game_id, if_none_match=first
 box_score = following.data or first.data
 ```
 
-When you pass `if_none_match`, the method's return type makes `data` optional, so mypy and Pyright remind you to handle the 304. A 304 counts against your allowance like any other successful request, but it saves the transfer.
+When you pass `if_none_match`, the method's return type makes `data` optional, so mypy and Pyright remind you to handle the 304. A 304 doesn't count against your monthly allowance, but it still uses the request rate.
 
 ## Rate limits
 
