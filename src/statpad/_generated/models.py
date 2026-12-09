@@ -13,6 +13,23 @@ Pass as `cursor` for the next page; null on the last page.
 """
 
 
+class WeekSchedule(TypedDict):
+    """
+    When a week's games are scheduled. Postponed and cancelled games don't count.
+    """
+
+    week_id: str
+    first_game_at: str | None
+    """
+    The earliest game's `scheduled_at`, or null when the week has no games.
+    """
+    last_game_at: str | None
+    """
+    The latest game's `scheduled_at`, or null when the week has no games.
+    """
+    games: int
+
+
 LeagueAlias: TypeAlias = str
 """
 A league's public alias, such as `nfl` or `ncaaf`.
@@ -852,6 +869,34 @@ class Game(TypedDict):
     neutral_site: bool
     home_team_id: str
     away_team_id: str
+    home_team_alias: NotRequired[str]
+    """
+    The home team's `alias`, copied from its Team so a schedule reads without a lookup; the
+    Team has the colours. A game change journaled before a team was renamed keeps the old
+    name when the stream or the changes endpoint replays it. Two teams in a league can share
+    an alias, so identify teams by id.
+
+    """
+    home_team_market: NotRequired[str]
+    """
+    The home team's `market`, copied from its Team.
+    """
+    home_team_name: NotRequired[str]
+    """
+    The home team's `name`, copied from its Team.
+    """
+    away_team_alias: NotRequired[str]
+    """
+    The away team's `alias`, copied from its Team.
+    """
+    away_team_market: NotRequired[str]
+    """
+    The away team's `market`, copied from its Team.
+    """
+    away_team_name: NotRequired[str]
+    """
+    The away team's `name`, copied from its Team.
+    """
     home_score: int | None
     away_score: int | None
     attendance: int | None
@@ -948,11 +993,12 @@ class FootballPlay(TypedDict):
     """
     A football play. `air_yards` is set on completed NFL passes only. `play_action`, `screen_pass` and
     `run_pass_option` are always null. Participant roles are passer, rusher, receiver, tackler, assist_tackler
-    (each player sharing a tackle), sacker, pass_defender (who broke up a pass), kicker, punter, returner,
-    holder, snapper, scorer (who scored the play's points, such as a touchdown or field goal), pat_scorer (who scored the try after a touchdown, such as
-    the extra-point kicker), pat_passer, pat_rusher, fumbler, fumble_forcer, recoverer (who recovered a
-    fumble), penalized (the penalized player) and player for any other part in the play. A player can have
-    several roles on one play. A player missing from the game's box score is left out of `participants`.
+    (each player sharing a tackle), sacker, pass_defender (who broke up a pass), kicker, punter, returner, holder,
+    snapper, scorer (who scored the play's points, such as a touchdown or field goal), pat_scorer (who scored the
+    try after a touchdown, such as the extra-point kicker, listed only when the try scored), pat_passer and
+    pat_rusher (who threw or ran a two-point try, made or not), fumbler, fumble_forcer, recoverer (who recovered a
+    fumble), penalized (the penalized player) and player for any other part in the play. A player can have several
+    roles on one play. A player missing from the game's box score is left out of `participants`.
 
     """
 
@@ -995,6 +1041,12 @@ class FootballPlay(TypedDict):
     """
     Net yards penalties moved the ball, for (+) or against (-) the offense, so that
     start_yardline + yards_gained + penalty_yards = end_yardline. Null without a penalty.
+
+    """
+    scoring_team_id: NotRequired[str | None]
+    """
+    The team the play's points went to. On a pick-six, a fumble or kick return touchdown or a safety that's
+    the team without the ball, unlike the play's `team_id`. Null on a play that scored nothing.
 
     """
 
@@ -1147,7 +1199,29 @@ class GameList(TypedDict):
     """
     The teams the page's games reference.
     """
+    live_states: list[LiveState]
+    """
+    The live states of the page's games, by `game_id`. A game without live data yet, as
+    before it starts, has none.
+
+    """
     next_cursor: NextCursor
+
+
+class WeekList(TypedDict):
+    data: list[SeasonWeek]
+    seasons: list[Season]
+    """
+    The seasons the weeks belong to.
+    """
+    schedules: list[WeekSchedule]
+    """
+    Each week's games, by `week_id`.
+    """
+    current_week_id: str | None
+    """
+    The league's current week, which `week=current` lists, or null before the league has any.
+    """
 
 
 class TeamDetail(TypedDict):
@@ -1321,6 +1395,11 @@ class Play(TypedDict):
     """
     is_scoring: bool
     points: int | None
+    """
+    Points the play scored; 0 on a play that scored nothing. A football touchdown's include the try when the feed
+    files it in the same play: 7 after a made kick, 8 after a two-point conversion, 6 when the try failed.
+
+    """
     home_score: int | None
     """
     Score after the play. A hockey shootout's attempts keep the tied score; the plays that end it add the winner's goal.

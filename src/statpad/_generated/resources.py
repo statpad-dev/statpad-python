@@ -28,6 +28,7 @@ from .models import (
     TeamDetail,
     TeamList,
     TransactionList,
+    WeekList,
 )
 
 if TYPE_CHECKING:
@@ -56,6 +57,7 @@ class Games:
     def __init__(self, client: Statpad) -> None:
         self._client = client
 
+    @overload
     def list_games(
         self,
         league: LeagueAlias,
@@ -65,15 +67,53 @@ class Games:
         from_: str | datetime.datetime | None = None,
         to: str | datetime.datetime | None = None,
         team_id: str | None = None,
+        week_id: str | None = None,
+        week: Literal["current"] | None = None,
         cursor: str | None = None,
         limit: int | None = None,
-    ) -> APIResponse[GameList]:
+        if_none_match: None = None,
+    ) -> APIResponse[GameList]: ...
+    @overload
+    def list_games(
+        self,
+        league: LeagueAlias,
+        *,
+        date: str | datetime.date | None = None,
+        tz: str | None = None,
+        from_: str | datetime.datetime | None = None,
+        to: str | datetime.datetime | None = None,
+        team_id: str | None = None,
+        week_id: str | None = None,
+        week: Literal["current"] | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: str | None,
+    ) -> APIResponse[GameList | None]: ...
+    def list_games(
+        self,
+        league: LeagueAlias,
+        *,
+        date: str | datetime.date | None = None,
+        tz: str | None = None,
+        from_: str | datetime.datetime | None = None,
+        to: str | datetime.datetime | None = None,
+        team_id: str | None = None,
+        week_id: str | None = None,
+        week: Literal["current"] | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: str | None = None,
+    ) -> APIResponse[Any]:
         """List games
 
-        A schedule page, ordered by start time. Pass either `date` or both `from` and `to`.
+        A schedule page, ordered by start time. Pass one of `date`, both `from` and `to`, `week_id`
+        or `week`.
 
         A game appears once the league publishes it with both teams known, through the end of its
         season. A game the league withdraws before it starts disappears from the list.
+
+        `live_states` holds the live state of each game on the page that has one, with the period,
+        clock and score, so a scoreboard needs one request per page rather than one per game.
 
         Args:
             league: The league's alias.
@@ -84,8 +124,19 @@ class Games:
                 `date`. A `time_tbd` game matches by its `scheduled_at`, the start of its US Eastern day.
             to: Latest start time, exclusive. It must be after `from`.
             team_id: Only games this team plays in.
+            week_id: Only the games of this week, an id from `GET /v1/{league}/weeks`.
+                Send it without `date`, `from`, `to` and `week`. Only leagues that play in weeks, such as
+                `nfl` and `ncaaf`, have weeks; any other league returns 400.
+            week: `current` lists the games of the league's current week: the one whose last game is
+                today or later in US Eastern time, or that has a game in progress, ending soonest. So
+                from the Tuesday after a week's Monday night game, it is the coming week. Between
+                seasons it is the next week with games once they are scheduled, and until then the last
+                week played. Send it without `date`, `from`, `to` and `week_id`. A league without weeks
+                returns 400.
             cursor: `next_cursor` from the previous page. Omit it for the first page.
             limit: Page size.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
 
         `GET /v1/{league}/games` (`listGames`)
         """
@@ -98,9 +149,64 @@ class Games:
                 "from": from_,
                 "to": to,
                 "team_id": team_id,
+                "week_id": week_id,
+                "week": week,
                 "cursor": cursor,
                 "limit": limit,
             },
+            if_none_match=if_none_match,
+        )
+
+    @overload
+    def list_weeks(
+        self,
+        league: LeagueAlias,
+        *,
+        year: int | None = None,
+        season_type: SeasonType | None = None,
+        if_none_match: None = None,
+    ) -> APIResponse[WeekList]: ...
+    @overload
+    def list_weeks(
+        self,
+        league: LeagueAlias,
+        *,
+        year: int | None = None,
+        season_type: SeasonType | None = None,
+        if_none_match: str | None,
+    ) -> APIResponse[WeekList | None]: ...
+    def list_weeks(
+        self,
+        league: LeagueAlias,
+        *,
+        year: int | None = None,
+        season_type: SeasonType | None = None,
+        if_none_match: str | None = None,
+    ) -> APIResponse[Any]:
+        """List weeks
+
+        A season's weeks, for leagues that play in weeks, such as `nfl` and `ncaaf`. Any other
+        league returns 400. Pass a week's id as `week_id` to `GET /v1/{league}/games`, or
+        `week=current` for the current week.
+
+        `schedules` says when each week's first and last games are scheduled and how many it has.
+        `current_week_id` is the week `week=current` lists right now.
+
+        Args:
+            league: The league's alias.
+            year: The year the season starts, such as 2026 for the NFL season that ends in February 2027.
+                Defaults to the current week's season.
+            season_type: Only this phase's weeks. Without it, every phase of the year is listed.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/weeks` (`listWeeks`)
+        """
+        return self._client.get(
+            "/v1/{league}/weeks",
+            path_params={"league": league},
+            query={"year": year, "season_type": season_type},
+            if_none_match=if_none_match,
         )
 
     @overload
@@ -811,6 +917,7 @@ class AsyncGames:
     def __init__(self, client: AsyncStatpad) -> None:
         self._client = client
 
+    @overload
     async def list_games(
         self,
         league: LeagueAlias,
@@ -820,15 +927,53 @@ class AsyncGames:
         from_: str | datetime.datetime | None = None,
         to: str | datetime.datetime | None = None,
         team_id: str | None = None,
+        week_id: str | None = None,
+        week: Literal["current"] | None = None,
         cursor: str | None = None,
         limit: int | None = None,
-    ) -> APIResponse[GameList]:
+        if_none_match: None = None,
+    ) -> APIResponse[GameList]: ...
+    @overload
+    async def list_games(
+        self,
+        league: LeagueAlias,
+        *,
+        date: str | datetime.date | None = None,
+        tz: str | None = None,
+        from_: str | datetime.datetime | None = None,
+        to: str | datetime.datetime | None = None,
+        team_id: str | None = None,
+        week_id: str | None = None,
+        week: Literal["current"] | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: str | None,
+    ) -> APIResponse[GameList | None]: ...
+    async def list_games(
+        self,
+        league: LeagueAlias,
+        *,
+        date: str | datetime.date | None = None,
+        tz: str | None = None,
+        from_: str | datetime.datetime | None = None,
+        to: str | datetime.datetime | None = None,
+        team_id: str | None = None,
+        week_id: str | None = None,
+        week: Literal["current"] | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: str | None = None,
+    ) -> APIResponse[Any]:
         """List games
 
-        A schedule page, ordered by start time. Pass either `date` or both `from` and `to`.
+        A schedule page, ordered by start time. Pass one of `date`, both `from` and `to`, `week_id`
+        or `week`.
 
         A game appears once the league publishes it with both teams known, through the end of its
         season. A game the league withdraws before it starts disappears from the list.
+
+        `live_states` holds the live state of each game on the page that has one, with the period,
+        clock and score, so a scoreboard needs one request per page rather than one per game.
 
         Args:
             league: The league's alias.
@@ -839,8 +984,19 @@ class AsyncGames:
                 `date`. A `time_tbd` game matches by its `scheduled_at`, the start of its US Eastern day.
             to: Latest start time, exclusive. It must be after `from`.
             team_id: Only games this team plays in.
+            week_id: Only the games of this week, an id from `GET /v1/{league}/weeks`.
+                Send it without `date`, `from`, `to` and `week`. Only leagues that play in weeks, such as
+                `nfl` and `ncaaf`, have weeks; any other league returns 400.
+            week: `current` lists the games of the league's current week: the one whose last game is
+                today or later in US Eastern time, or that has a game in progress, ending soonest. So
+                from the Tuesday after a week's Monday night game, it is the coming week. Between
+                seasons it is the next week with games once they are scheduled, and until then the last
+                week played. Send it without `date`, `from`, `to` and `week_id`. A league without weeks
+                returns 400.
             cursor: `next_cursor` from the previous page. Omit it for the first page.
             limit: Page size.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
 
         `GET /v1/{league}/games` (`listGames`)
         """
@@ -853,9 +1009,64 @@ class AsyncGames:
                 "from": from_,
                 "to": to,
                 "team_id": team_id,
+                "week_id": week_id,
+                "week": week,
                 "cursor": cursor,
                 "limit": limit,
             },
+            if_none_match=if_none_match,
+        )
+
+    @overload
+    async def list_weeks(
+        self,
+        league: LeagueAlias,
+        *,
+        year: int | None = None,
+        season_type: SeasonType | None = None,
+        if_none_match: None = None,
+    ) -> APIResponse[WeekList]: ...
+    @overload
+    async def list_weeks(
+        self,
+        league: LeagueAlias,
+        *,
+        year: int | None = None,
+        season_type: SeasonType | None = None,
+        if_none_match: str | None,
+    ) -> APIResponse[WeekList | None]: ...
+    async def list_weeks(
+        self,
+        league: LeagueAlias,
+        *,
+        year: int | None = None,
+        season_type: SeasonType | None = None,
+        if_none_match: str | None = None,
+    ) -> APIResponse[Any]:
+        """List weeks
+
+        A season's weeks, for leagues that play in weeks, such as `nfl` and `ncaaf`. Any other
+        league returns 400. Pass a week's id as `week_id` to `GET /v1/{league}/games`, or
+        `week=current` for the current week.
+
+        `schedules` says when each week's first and last games are scheduled and how many it has.
+        `current_week_id` is the week `week=current` lists right now.
+
+        Args:
+            league: The league's alias.
+            year: The year the season starts, such as 2026 for the NFL season that ends in February 2027.
+                Defaults to the current week's season.
+            season_type: Only this phase's weeks. Without it, every phase of the year is listed.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/weeks` (`listWeeks`)
+        """
+        return await self._client.get(
+            "/v1/{league}/weeks",
+            path_params={"league": league},
+            query={"year": year, "season_type": season_type},
+            if_none_match=if_none_match,
         )
 
     @overload
