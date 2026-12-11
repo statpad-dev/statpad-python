@@ -120,6 +120,46 @@
     ]
   },
   {
+    "league": "ligamx",
+    "dir": "ligamx-queretaro-puebla",
+    "title": "Puebla at Querétaro",
+    "game_id": "01a2629b-7243-7246-8f43-c4e207e3c76b",
+    "kickoff": "2026-11-09T00:00:00Z",
+    "status": "complete",
+    "final_score": {
+      "away": {
+        "team": "Puebla",
+        "alias": "PUE",
+        "score": 2
+      },
+      "home": {
+        "team": "Querétaro",
+        "alias": "QRO",
+        "score": 0
+      }
+    },
+    "changes": 193,
+    "plays": 107,
+    "files": [
+      {
+        "name": "boxscore.json",
+        "bytes": 27709
+      },
+      {
+        "name": "game.json",
+        "bytes": 2707
+      },
+      {
+        "name": "plays.json",
+        "bytes": 133698
+      },
+      {
+        "name": "roster.json",
+        "bytes": 33945
+      }
+    ]
+  },
+  {
     "league": "ligue1",
     "dir": "ligue1-lens-marseille",
     "title": "Marseille at Lens",
@@ -200,6 +240,46 @@
       {
         "name": "roster.json",
         "bytes": 24608
+      }
+    ]
+  },
+  {
+    "league": "mls",
+    "dir": "mls-montreal-vancouver",
+    "title": "Vancouver Whitecaps at CF Montréal",
+    "game_id": "01a2629b-7444-79a6-87ae-1c143bcdd138",
+    "kickoff": "2026-11-07T21:00:00Z",
+    "status": "complete",
+    "final_score": {
+      "away": {
+        "team": "Vancouver Whitecaps",
+        "alias": "VAN",
+        "score": 2
+      },
+      "home": {
+        "team": "CF Montréal",
+        "alias": "MTL",
+        "score": 0
+      }
+    },
+    "changes": 170,
+    "plays": 88,
+    "files": [
+      {
+        "name": "boxscore.json",
+        "bytes": 26395
+      },
+      {
+        "name": "game.json",
+        "bytes": 2737
+      },
+      {
+        "name": "plays.json",
+        "bytes": 115050
+      },
+      {
+        "name": "roster.json",
+        "bytes": 32306
       }
     ]
   },
@@ -420,6 +500,46 @@
     ]
   },
   {
+    "league": "nwsl",
+    "dir": "nwsl-gotham-kansas-city",
+    "title": "Kansas City Current at Gotham FC",
+    "game_id": "01a2629b-762a-7a02-b426-95444d8db35e",
+    "kickoff": "2026-11-15T20:00:00Z",
+    "status": "complete",
+    "final_score": {
+      "away": {
+        "team": "Kansas City Current",
+        "alias": "KC",
+        "score": 2
+      },
+      "home": {
+        "team": "Gotham FC",
+        "alias": "GFC",
+        "score": 1
+      }
+    },
+    "changes": 167,
+    "plays": 85,
+    "files": [
+      {
+        "name": "boxscore.json",
+        "bytes": 26395
+      },
+      {
+        "name": "game.json",
+        "bytes": 2739
+      },
+      {
+        "name": "plays.json",
+        "bytes": 107804
+      },
+      {
+        "name": "roster.json",
+        "bytes": 32266
+      }
+    ]
+  },
+  {
     "league": "seriea",
     "dir": "seriea-fiorentina-juventus",
     "title": "Juventus at Fiorentina",
@@ -456,6 +576,86 @@
       {
         "name": "roster.json",
         "bytes": 35467
+      }
+    ]
+  },
+  {
+    "league": "ucl",
+    "dir": "ucl-porto-napoli",
+    "title": "Napoli at FC Porto",
+    "game_id": "01a2629b-6ddc-7bf9-9b48-d3d26fe00314",
+    "kickoff": "2026-11-04T20:00:00Z",
+    "status": "complete",
+    "final_score": {
+      "away": {
+        "team": "Napoli",
+        "alias": "NAP",
+        "score": 1
+      },
+      "home": {
+        "team": "FC Porto",
+        "alias": "FCP",
+        "score": 4
+      }
+    },
+    "changes": 173,
+    "plays": 89,
+    "files": [
+      {
+        "name": "boxscore.json",
+        "bytes": 27046
+      },
+      {
+        "name": "game.json",
+        "bytes": 2673
+      },
+      {
+        "name": "plays.json",
+        "bytes": 113458
+      },
+      {
+        "name": "roster.json",
+        "bytes": 33002
+      }
+    ]
+  },
+  {
+    "league": "uel",
+    "dir": "uel-nijmegen-omonia",
+    "title": "Omonia Nicosia at NEC Nijmegen",
+    "game_id": "01a2629b-7028-7d96-9305-bbdb49ae7189",
+    "kickoff": "2026-11-05T17:45:00Z",
+    "status": "complete",
+    "final_score": {
+      "away": {
+        "team": "Omonia Nicosia",
+        "alias": "OMON",
+        "score": 1
+      },
+      "home": {
+        "team": "NEC Nijmegen",
+        "alias": "NEC",
+        "score": 3
+      }
+    },
+    "changes": 166,
+    "plays": 82,
+    "files": [
+      {
+        "name": "boxscore.json",
+        "bytes": 27052
+      },
+      {
+        "name": "game.json",
+        "bytes": 2726
+      },
+      {
+        "name": "plays.json",
+        "bytes": 106138
+      },
+      {
+        "name": "roster.json",
+        "bytes": 33149
       }
     ]
   },

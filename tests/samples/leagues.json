@@ -2,7 +2,7 @@
   "data": [
     {
       "alias": "bundesliga",
-      "id": "01a2335a-3e16-7170-8dd6-e7d859efd3d1",
+      "id": "01a2629b-6994-7a1d-a4d9-1460fa06b84e",
       "level": "pro",
       "name": "German Bundesliga",
       "period_kind": "half",
@@ -11,7 +11,7 @@
     },
     {
       "alias": "epl",
-      "id": "01a2335a-3dff-7c96-8779-32e4bda50fec",
+      "id": "01a2629b-6979-7613-bc9b-976b01704f15",
       "level": "pro",
       "name": "English Premier League",
       "period_kind": "half",
@@ -20,7 +20,7 @@
     },
     {
       "alias": "laliga",
-      "id": "01a2335a-3e16-7046-9d07-561c07081434",
+      "id": "01a2629b-6994-7922-bbb5-7798adcf7b1c",
       "level": "pro",
       "name": "Spanish LaLiga",
       "period_kind": "half",
@@ -28,8 +28,17 @@
       "sport": "soccer"
     },
     {
+      "alias": "ligamx",
+      "id": "01a2629b-6995-7c8b-9c29-4920e9d2bc8c",
+      "level": "pro",
+      "name": "Liga MX",
+      "period_kind": "half",
+      "regulation_periods": 2,
+      "sport": "soccer"
+    },
+    {
       "alias": "ligue1",
-      "id": "01a2335a-3e16-71b9-9ae4-e1fee190d982",
+      "id": "01a2629b-6994-7a82-bf8a-c224d927e1cc",
       "level": "pro",
       "name": "French Ligue 1",
       "period_kind": "half",
@@ -38,7 +47,7 @@
     },
     {
       "alias": "mlb",
-      "id": "01a2335a-3e18-725b-ab3e-e3a3601bdccf",
+      "id": "01a2629b-6996-7d30-99b2-64fb947609bb",
       "level": "pro",
       "name": "Major League Baseball",
       "period_kind": "inning",
@@ -46,8 +55,17 @@
       "sport": "baseball"
     },
     {
+      "alias": "mls",
+      "id": "01a2629b-6995-7ba5-992d-e972adb96681",
+      "level": "pro",
+      "name": "Major League Soccer",
+      "period_kind": "half",
+      "regulation_periods": 2,
+      "sport": "soccer"
+    },
+    {
       "alias": "nba",
-      "id": "01a2335a-3e03-75e6-8447-750b53c2bd5c",
+      "id": "01a2629b-697d-7ea6-9bd1-ad9ef505f1aa",
       "level": "pro",
       "name": "National Basketball Association",
       "period_kind": "quarter",
@@ -56,7 +74,7 @@
     },
     {
       "alias": "ncaab",
-      "id": "01a2335a-3e03-76d7-9013-6da260bfb6f9",
+      "id": "01a2629b-697d-7f6b-919c-e1487b47425a",
       "level": "college",
       "name": "NCAA Division I Men's Basketball",
       "period_kind": "half",
@@ -65,7 +83,7 @@
     },
     {
       "alias": "ncaaf",
-      "id": "01a2335a-3d88-7781-b608-4a28bdb19cde",
+      "id": "01a2629b-6932-72d4-a674-a8236b7d5ce2",
       "level": "college",
       "name": "NCAA Division I FBS Football",
       "period_kind": "quarter",
@@ -74,7 +92,7 @@
     },
     {
       "alias": "nfl",
-      "id": "01a2335a-3d88-7496-aba6-f4d44ab1f3a1",
+      "id": "01a2629b-6931-7fba-a61a-a5c52d852e3a",
       "level": "pro",
       "name": "National Football League",
       "period_kind": "quarter",
@@ -83,7 +101,7 @@
     },
     {
       "alias": "nhl",
-      "id": "01a2335a-3e13-7e99-950e-3b12a0144d0e",
+      "id": "01a2629b-6991-7cc4-a61d-1e6cb754155b",
       "level": "pro",
       "name": "National Hockey League",
       "period_kind": "period",
@@ -91,8 +109,17 @@
       "sport": "hockey"
     },
     {
+      "alias": "nwsl",
+      "id": "01a2629b-6995-7c6c-9808-141c998ed9cd",
+      "level": "pro",
+      "name": "National Women's Soccer League",
+      "period_kind": "half",
+      "regulation_periods": 2,
+      "sport": "soccer"
+    },
+    {
       "alias": "seriea",
-      "id": "01a2335a-3e16-719b-bff4-364dc81b73e1",
+      "id": "01a2629b-6994-7a68-9630-c357d61f2ef5",
       "level": "pro",
       "name": "Italian Serie A",
       "period_kind": "half",
@@ -100,8 +127,26 @@
       "sport": "soccer"
     },
     {
+      "alias": "ucl",
+      "id": "01a2629b-6996-73f6-aeb1-d9c1d07671bc",
+      "level": "pro",
+      "name": "UEFA Champions League",
+      "period_kind": "half",
+      "regulation_periods": 2,
+      "sport": "soccer"
+    },
+    {
+      "alias": "uel",
+      "id": "01a2629b-6996-74b2-b119-2e61e78e3694",
+      "level": "pro",
+      "name": "UEFA Europa League",
+      "period_kind": "half",
+      "regulation_periods": 2,
+      "sport": "soccer"
+    },
+    {
       "alias": "wnba",
-      "id": "01a2335a-3e16-79d4-8039-b62e664017fc",
+      "id": "01a2629b-6995-732c-8239-8f511c37bbad",
       "level": "pro",
       "name": "Women's National Basketball Association",
       "period_kind": "quarter",
