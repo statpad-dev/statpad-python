@@ -47,16 +47,28 @@ class Param:
 
 
 @dataclass
+class Body:
+    annotation: str
+    required: bool
+    description: str
+
+
+@dataclass
 class Operation:
     operation_id: str
     method_name: str
+    http_method: str
     path: str
     summary: str
     description: str
     path_params: list[Param]
     query_params: list[Param]
     etag: bool
-    response: str
+    body: Body | None
+    response: str | None
+
+
+METHODS = ("get", "post", "put", "patch", "delete")
 
 
 def snake(name: str) -> str:
@@ -99,6 +111,33 @@ def annotation(schema: Schema) -> str:
     raise SystemExit(f"unsupported parameter schema: {schema}")
 
 
+def request_body(spec: Schema, op: Schema) -> Body | None:
+    if "requestBody" not in op:
+        return None
+    body = resolve(spec, op["requestBody"])
+    content = body.get("content", {})
+    if set(content) != {"application/json"} or "$ref" not in content["application/json"]["schema"]:
+        raise SystemExit(f"{op['operationId']}: only a JSON body with a schema $ref is supported")
+    schema = content["application/json"]["schema"]
+    description = body.get("description") or resolve(spec, schema).get("description") or ""
+    return Body(
+        annotation=ref_name(schema["$ref"]),
+        required=bool(body.get("required")),
+        description=str(description).strip(),
+    )
+
+
+def success_response(spec: Schema, op: Schema) -> str | None:
+    codes = sorted(code for code in op["responses"] if re.fullmatch(r"2\d\d", str(code)))
+    if not codes:
+        raise SystemExit(f"{op['operationId']}: no 2xx response")
+    for code in codes:
+        content = resolve(spec, op["responses"][code]).get("content")
+        if content:
+            return ref_name(content["application/json"]["schema"]["$ref"])
+    return None
+
+
 def collect(spec: Schema) -> dict[str, list[Operation]]:
     groups: dict[str, list[Operation]] = {tag["name"]: [] for tag in spec.get("tags", [])}
     for path, item in spec["paths"].items():
@@ -106,8 +145,8 @@ def collect(spec: Schema) -> dict[str, list[Operation]]:
         for method, op in item.items():
             if method == "parameters":
                 continue
-            if method != "get":
-                raise SystemExit(f"{op['operationId']}: only GET operations are supported")
+            if method not in METHODS:
+                raise SystemExit(f"{op['operationId']}: {method.upper()} is not supported")
             path_params: list[Param] = []
             query_params: list[Param] = []
             etag = False
@@ -127,17 +166,18 @@ def collect(spec: Schema) -> dict[str, list[Operation]]:
                 (path_params if p["in"] == "path" else query_params).append(param)
             order = re.findall(r"{(\w+)}", path)
             path_params.sort(key=lambda p: order.index(p.name))
-            ok = op["responses"]["200"]["content"]["application/json"]["schema"]
             operation = Operation(
                 operation_id=op["operationId"],
                 method_name=snake(op["operationId"]),
+                http_method=method.upper(),
                 path=path,
                 summary=(op.get("summary") or "").strip(),
                 description=(op.get("description") or "").strip(),
                 path_params=path_params,
                 query_params=query_params,
                 etag=etag,
-                response=ref_name(ok["$ref"]),
+                body=request_body(spec, op),
+                response=success_response(spec, op),
             )
             for tag in op.get("tags", []):
                 groups.setdefault(tag, []).append(operation)
@@ -148,11 +188,15 @@ def docstring(op: Operation) -> str:
     parts = [op.summary or op.operation_id]
     if op.description:
         parts.append(op.description)
+    described = [(p.python_name, p.description) for p in op.path_params]
+    if op.body is not None:
+        described.append(("body", op.body.description))
+    described += [(p.python_name, p.description) for p in op.query_params]
     args: list[str] = []
-    for p in [*op.path_params, *op.query_params]:
-        if p.description:
-            text = textwrap.indent(p.description, "        ").lstrip()
-            args.append(f"    {p.python_name}: {text}")
+    for name, description in described:
+        if description:
+            text = textwrap.indent(description, "        ").lstrip()
+            args.append(f"    {name}: {text}")
     if op.etag:
         args.append(
             "    if_none_match: An `ETag` from an earlier response. When it still matches,\n"
@@ -160,14 +204,21 @@ def docstring(op: Operation) -> str:
         )
     if args:
         parts.append("Args:\n" + "\n".join(args))
-    parts.append(f"`GET {op.path}` (`{op.operation_id}`)")
+    parts.append(f"`{op.http_method} {op.path}` (`{op.operation_id}`)")
     body = "\n\n".join(parts).replace("\\", "\\\\").replace('"""', '\\"\\"\\"')
     return textwrap.indent(f'"""{body}\n"""', "        ")
 
 
 def signature(op: Operation, etag: str | None) -> str:
     args = ["self", *(f"{p.python_name}: {p.annotation}" for p in op.path_params)]
-    keyword_only = [
+    keyword_only: list[str] = []
+    if op.body is not None:
+        keyword_only.append(
+            f"body: {op.body.annotation}"
+            if op.body.required
+            else f"body: {op.body.annotation} | None = None"
+        )
+    keyword_only += [
         f"{p.python_name}: {p.annotation}"
         if p.required
         else f"{p.python_name}: {p.annotation} | None = None"
@@ -182,31 +233,37 @@ def signature(op: Operation, etag: str | None) -> str:
 
 def method(op: Operation, asynchronous: bool) -> str:
     define = "async def" if asynchronous else "def"
-    call = "await self._client.get" if asynchronous else "self._client.get"
+    call = "await self._client." if asynchronous else "self._client."
+    call += "get" if op.http_method == "GET" else "request"
+    response = op.response or "None"
     lines: list[str] = []
     if op.etag:
         lines += [
             "    @overload",
             f"    {define} {op.method_name}({signature(op, 'if_none_match: None = None')})"
-            f" -> APIResponse[{op.response}]: ...",
+            f" -> APIResponse[{response}]: ...",
             "    @overload",
             f"    {define} {op.method_name}({signature(op, 'if_none_match: str | None')})"
-            f" -> APIResponse[{op.response} | None]: ...",
+            f" -> APIResponse[{response} | None]: ...",
         ]
     etag = "if_none_match: str | None = None" if op.etag else None
-    result = "Any" if op.etag else op.response
+    result = "Any" if op.etag else response
     lines += [
         f"    {define} {op.method_name}({signature(op, etag)}) -> APIResponse[{result}]:",
         docstring(op),
         f"        return {call}(",
-        f'            "{op.path}",',
     ]
+    if op.http_method != "GET":
+        lines.append(f'            "{op.http_method}",')
+    lines.append(f'            "{op.path}",')
     if op.path_params:
         args = ", ".join(f'"{p.name}": {p.python_name}' for p in op.path_params)
         lines.append(f"            path_params={{{args}}},")
     if op.query_params:
         args = ", ".join(f'"{p.name}": {p.python_name}' for p in op.query_params)
         lines.append(f"            query={{{args}}},")
+    if op.body is not None:
+        lines.append("            body=body,")
     if op.etag:
         lines.append("            if_none_match=if_none_match,")
     lines.append("        )")
@@ -222,7 +279,8 @@ def tag_description(spec: Schema, tag: str) -> str:
 
 def resources(spec: Schema, groups: dict[str, list[Operation]]) -> str:
     models = sorted(
-        {op.response for ops in groups.values() for op in ops}
+        {op.response for ops in groups.values() for op in ops if op.response}
+        | {op.body.annotation for ops in groups.values() for op in ops if op.body}
         | {
             p.annotation
             for ops in groups.values()

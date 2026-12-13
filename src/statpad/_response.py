@@ -53,9 +53,10 @@ def _parameters(header: str | None) -> dict[str, int]:
 class APIResponse(Generic[T]):
     """What every operation returns: the parsed body and the raw HTTP response.
 
-    `data` is None only after a 304, which the API sends when a request's `if_none_match`
-    still matches. The operations that take `if_none_match` type `data` as optional when
-    you pass it.
+    `data` is None after a 304, which the API sends when a request's `if_none_match`
+    still matches, and after a 204, which has no body. The operations that take
+    `if_none_match` type `data` as optional when you pass it, and those answering 204 type
+    it as None.
     """
 
     data: T = field(repr=False)
