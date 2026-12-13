@@ -368,7 +368,11 @@ def _query_value(value: str | int | float | bool | datetime.date) -> str:
 
 
 def _is_retryable(response: httpx.Response, idempotent: bool) -> bool:
-    if response.status_code == 503 or (response.status_code == 500 and idempotent):
+    # A proxy can answer 503 or 429 after the API already made a write's change, so only a GET is
+    # retried on a response.
+    if not idempotent:
+        return False
+    if response.status_code in (500, 503):
         return True
     if response.status_code != 429:
         return False

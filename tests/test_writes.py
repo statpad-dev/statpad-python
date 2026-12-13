@@ -6,7 +6,7 @@ import httpx
 import pytest
 import respx
 
-from statpad import AsyncStatpad, InternalError, NotFoundError, Statpad
+from statpad import AsyncStatpad, InternalError, NotFoundError, Statpad, StatpadError
 
 from .conftest import problem, sent
 
@@ -108,19 +108,17 @@ def test_does_not_retry_a_write_after_a_500(
         problem(429, "rate_limited", {"Retry-After": "1"}),
     ],
 )
-def test_retries_a_write_the_api_turned_away(
+def test_does_not_retry_a_write_after_a_503_or_429(
     api: respx.MockRouter, statpad: Statpad, sleeps: list[float], first: httpx.Response
 ) -> None:
     route = api.post("/v1/webhook-endpoints")
     route.side_effect = [first, httpx.Response(201, json=ENDPOINT)]
 
-    result = statpad.request("POST", "/v1/webhook-endpoints", body={"url": "https://example.com"})
+    with pytest.raises(StatpadError):
+        statpad.request("POST", "/v1/webhook-endpoints", body={"url": "https://example.com"})
 
-    assert result.data == ENDPOINT
-    assert route.call_count == 2
-    assert [json.loads(request.content) for request in sent(route)] == [
-        {"url": "https://example.com"}
-    ] * 2
+    assert route.call_count == 1
+    assert sleeps == []
 
 
 @pytest.mark.parametrize(
@@ -183,4 +181,18 @@ async def test_async_writes(
     assert json.loads(sent(create)[-1].content) == {"url": "https://x.test"}
     assert deleted.data is None
     assert delete.call_count == 1
+    assert sleeps == []
+
+
+@pytest.mark.anyio
+async def test_async_does_not_retry_a_write_after_a_503(
+    api: respx.MockRouter, async_statpad: AsyncStatpad, sleeps: list[float]
+) -> None:
+    route = api.post("/v1/webhook-endpoints")
+    route.side_effect = [problem(503, "unavailable"), httpx.Response(201, json=ENDPOINT)]
+
+    with pytest.raises(StatpadError):
+        await async_statpad.request("POST", "/v1/webhook-endpoints", body={"url": "https://x.test"})
+
+    assert route.call_count == 1
     assert sleeps == []
