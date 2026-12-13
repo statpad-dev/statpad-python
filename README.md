@@ -139,7 +139,7 @@ These are the codes most applications handle:
 
 ## Retries and timeouts
 
-The client retries 500 and 503 responses whatever their body, 429 responses unless the code is `quota_exhausted`, and network errors and timeouts, up to two times. It waits the number of seconds in the `Retry-After` header when that is a usable number, and otherwise backs off exponentially with random jitter. It never retries `quota_exhausted`, because the allowance comes back only when the billing period renews. Every Statpad endpoint is a read, so a retry never repeats a write.
+The client retries 503 responses whatever their body, 500 responses to a GET, 429 responses unless the code is `quota_exhausted`, and network errors and timeouts, up to two times. It waits the number of seconds in the `Retry-After` header when that is a usable number, and otherwise backs off exponentially with random jitter. It never retries `quota_exhausted`, because the allowance comes back only when the billing period renews. A write (any method but GET) isn't retried after any response, a timeout or a network error once the request may have reached the API, because the API, or a proxy in front of it, may answer a 500, 503 or 429 after the change was made. It's retried only when the connection couldn't be opened, so the request never left.
 
 The timeouts are httpx's, applied per operation: 10 seconds to connect, and 30 seconds for each read, write and wait for a pooled connection. They aren't a deadline for the whole call, because the read timeout restarts with each chunk of the response and a timed-out attempt is retried. Pass `max_retries` to change the retry limit, or `0` to turn retries off, and `timeout` to change the timeouts: seconds for all four, an `httpx.Timeout`, or `None` to wait forever. `with_options` changes either for some calls, sharing the client's connections:
 
@@ -211,7 +211,7 @@ See [Rate limits](https://statpad.dev/docs/get-started/rate-limits) for how the 
 
 Use `with Statpad()` or call `close()`, or `async with AsyncStatpad()` or `await close()`, to close the client's connections. It doesn't close an `http_client` you pass.
 
-`statpad.get(path, path_params=..., query=...)` sends a GET to any API path with the client's key, retries and errors, for an endpoint this version doesn't have a method for yet.
+`statpad.get(path, path_params=..., query=...)` sends a GET to any API path with the client's key, retries and errors, for an endpoint this version doesn't have a method for yet. `statpad.request(method, path, path_params=..., query=..., body=...)` does the same for any method, sending `body` as JSON.
 
 ## Versioning
 

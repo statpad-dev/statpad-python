@@ -65,9 +65,12 @@ class _Base:
     def _build_request(
         self,
         http: httpx.Client | httpx.AsyncClient,
+        method: str,
         path: str,
+        *,
         path_params: Mapping[str, object] | None,
         query: Mapping[str, QueryValue] | None,
+        body: object | None,
         if_none_match: str | None,
     ) -> httpx.Request:
         if path_params:
@@ -81,11 +84,18 @@ class _Base:
             headers["If-None-Match"] = if_none_match
         params = {k: _query_value(v) for k, v in (query or {}).items() if v is not None}
         return http.build_request(
-            "GET", self.base_url + path, params=params, headers=headers, timeout=self.timeout
+            method.upper(),
+            self.base_url + path,
+            params=params,
+            headers=headers,
+            json=body,
+            timeout=self.timeout,
         )
 
-    def _retry_delay(self, response: httpx.Response, attempt: int) -> float | None:
-        if attempt >= self.max_retries or not _is_retryable(response):
+    def _retry_delay(
+        self, response: httpx.Response, attempt: int, idempotent: bool
+    ) -> float | None:
+        if attempt >= self.max_retries or not _is_retryable(response, idempotent):
             return None
         retry_after = retry_after_seconds(response)
         return _backoff(attempt) if retry_after is None else retry_after
@@ -120,8 +130,9 @@ class Statpad(SyncGroups, _Base):
                 `STATPAD_API_KEY` environment variable.
             base_url: The API's address.
             timeout: Seconds, or an `httpx.Timeout`, for each attempt. None waits forever.
-            max_retries: How many times to retry a 429 `rate_limited`, a 500, a 503 or a
-                network error, including a timeout. 0 turns retries off.
+            max_retries: How many times to retry a 429 `rate_limited`, a 503, and for a GET a
+                500 or any network error, including a timeout. A write retries a network error
+                only when the request never reached the API. 0 turns retries off.
             http_client: An `httpx.Client` to send requests through, for proxies, event hooks or
                 tests. The Statpad client doesn't close a client you pass.
         """
@@ -162,20 +173,50 @@ class Statpad(SyncGroups, _Base):
     ) -> APIResponse[Any]:
         """Send a GET to an API path, with the client's key, retries and errors.
 
-        Every operation method calls this. Use it directly for an endpoint this version of the
+        Every read method calls this. Use it directly for an endpoint this version of the
         package doesn't have a method for yet. `{name}` placeholders in `path` are filled from
         `path_params`, and query values that are None are left out.
         """
-        request = self._build_request(self._http, path, path_params, query, if_none_match)
+        return self.request(
+            "GET", path, path_params=path_params, query=query, if_none_match=if_none_match
+        )
+
+    def request(
+        self,
+        method: str,
+        path: str,
+        *,
+        path_params: Mapping[str, object] | None = None,
+        query: Mapping[str, QueryValue] | None = None,
+        body: object | None = None,
+        if_none_match: str | None = None,
+    ) -> APIResponse[Any]:
+        """Send a request to an API path, with the client's key, retries and errors.
+
+        Every write method calls this. It takes the arguments of `get`, plus the HTTP method and
+        a `body` sent as JSON. A write isn't retried after a 500 or after a network error that
+        may have reached the API, because the API may have made the change. A 204 returns
+        `data` as None.
+        """
+        idempotent = method.upper() == "GET"
+        request = self._build_request(
+            self._http,
+            method,
+            path,
+            path_params=path_params,
+            query=query,
+            body=body,
+            if_none_match=if_none_match,
+        )
         for attempt in itertools.count():
             try:
                 response = self._http.send(request)
-            except httpx.TransportError:
-                if attempt >= self.max_retries:
+            except httpx.TransportError as error:
+                if attempt >= self.max_retries or not _may_resend(error, idempotent):
                     raise
                 _sleep(_backoff(attempt))
                 continue
-            delay = self._retry_delay(response, attempt)
+            delay = self._retry_delay(response, attempt, idempotent)
             if delay is None:
                 return _result(response)
             _sleep(delay)
@@ -253,16 +294,43 @@ class AsyncStatpad(AsyncGroups, _Base):
 
         See `Statpad.get`.
         """
-        request = self._build_request(self._http, path, path_params, query, if_none_match)
+        return await self.request(
+            "GET", path, path_params=path_params, query=query, if_none_match=if_none_match
+        )
+
+    async def request(
+        self,
+        method: str,
+        path: str,
+        *,
+        path_params: Mapping[str, object] | None = None,
+        query: Mapping[str, QueryValue] | None = None,
+        body: object | None = None,
+        if_none_match: str | None = None,
+    ) -> APIResponse[Any]:
+        """Send a request to an API path, with the client's key, retries and errors.
+
+        See `Statpad.request`.
+        """
+        idempotent = method.upper() == "GET"
+        request = self._build_request(
+            self._http,
+            method,
+            path,
+            path_params=path_params,
+            query=query,
+            body=body,
+            if_none_match=if_none_match,
+        )
         for attempt in itertools.count():
             try:
                 response = await self._http.send(request)
-            except httpx.TransportError:
-                if attempt >= self.max_retries:
+            except httpx.TransportError as error:
+                if attempt >= self.max_retries or not _may_resend(error, idempotent):
                     raise
                 await _async_sleep(_backoff(attempt))
                 continue
-            delay = self._retry_delay(response, attempt)
+            delay = self._retry_delay(response, attempt, idempotent)
             if delay is None:
                 return _result(response)
             await _async_sleep(delay)
@@ -299,7 +367,11 @@ def _query_value(value: str | int | float | bool | datetime.date) -> str:
     return str(value)
 
 
-def _is_retryable(response: httpx.Response) -> bool:
+def _is_retryable(response: httpx.Response, idempotent: bool) -> bool:
+    # A proxy can answer 503 or 429 after the API already made a write's change, so only a GET is
+    # retried on a response.
+    if not idempotent:
+        return False
     if response.status_code in (500, 503):
         return True
     if response.status_code != 429:
@@ -311,8 +383,14 @@ def _is_retryable(response: httpx.Response) -> bool:
     return problem_code(problem) != "quota_exhausted"
 
 
+def _may_resend(error: httpx.TransportError, idempotent: bool) -> bool:
+    return idempotent or isinstance(
+        error, (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
+    )
+
+
 def _result(response: httpx.Response) -> APIResponse[Any]:
-    if response.status_code == 304:
+    if response.status_code in (204, 304):
         return APIResponse(None, response)
     if not response.is_success:
         raise error_for(response)
