@@ -82,6 +82,29 @@ ignore any state with a lower one.
 """
 
 
+CompassPoint: TypeAlias = Literal[
+    "N",
+    "NNE",
+    "NE",
+    "ENE",
+    "E",
+    "ESE",
+    "SE",
+    "SSE",
+    "S",
+    "SSW",
+    "SW",
+    "WSW",
+    "W",
+    "WNW",
+    "NW",
+    "NNW",
+]
+"""
+A point of the 16-point compass.
+"""
+
+
 GameStatus: TypeAlias = Literal[
     "scheduled",
     "time_tbd",
@@ -700,6 +723,193 @@ means and what to do about it.
 """
 
 
+WebhookEventType: TypeAlias = Literal[
+    "game.started",
+    "score.changed",
+    "period.started",
+    "period.ended",
+    "game.final",
+    "game.status_changed",
+]
+"""
+What happened. `game.started` and `game.final` are sent once per game; `period.started` and
+`period.ended` once per period; `score.changed` whenever either score differs from the last
+one sent, corrections included; and `game.status_changed` for any other status move, such as
+`halftime`, `delayed` or `postponed`.
+
+"""
+
+
+class WebhookPrevious(TypedDict):
+    status: GameStatus
+    home_score: int | None
+    away_score: int | None
+    period: int | None
+
+
+WebhookFormat: TypeAlias = Literal["statpad", "discord", "slack"]
+"""
+The body an endpoint is sent. `statpad` is the `WebhookEvent` JSON. `discord` and `slack` send
+one line of text, such as `BUF 24, MIN 21, Q3 4:12`, in the body a Discord or Slack incoming
+webhook accepts. Every format is signed the same way.
+
+"""
+
+
+WebhookDisabledReason: TypeAlias = Literal["customer", "failing", "gone"]
+"""
+Why an endpoint is disabled: `customer` when you disabled it, `failing` when its attempts
+failed for 24 hours with at least 20 of them, or `gone` when it answered `410 Gone`.
+
+"""
+
+
+class WebhookEndpoint(TypedDict):
+    """
+    A URL Statpad sends events to. An empty filter matches everything; filters of different
+    kinds must all match, and any value within one kind may. An endpoint only hears about
+    leagues your plan includes.
+
+    """
+
+    id: str
+    url: str
+    """
+    An `https` URL on a public host.
+    """
+    description: str
+    """
+    A note for you, such as what the endpoint feeds.
+    """
+    format: WebhookFormat
+    event_types: list[WebhookEventType]
+    """
+    The event types sent. Empty means every type.
+    """
+    leagues: list[LeagueAlias]
+    """
+    The leagues whose games are sent. Empty means every league your plan includes.
+    """
+    team_ids: list[str]
+    """
+    Only games either of these teams plays. Empty means any team.
+    """
+    game_ids: list[str]
+    """
+    Only these games. Empty means any game.
+    """
+    enabled: bool
+    """
+    Whether events are sent to it.
+    """
+    disabled_at: str | None
+    """
+    When it was disabled, or null while it is enabled.
+    """
+    disabled_reason: WebhookDisabledReason | None
+    """
+    Why it was disabled, or null while it is enabled.
+    """
+    failing_since: str | None
+    """
+    When the failed attempts since its last success began, or null when the last attempt succeeded.
+    """
+    created_at: str
+    updated_at: str
+
+
+class WebhookEndpointWithSecret(WebhookEndpoint):
+    """
+    An endpoint with its signing secret, returned only when the endpoint is created and when its
+    secret is rotated. Store the secret then: it is never shown again.
+
+    """
+
+    secret: str
+    """
+    The signing secret, `whsec_` and 32 random bytes in base64, for verifying the
+    `webhook-signature` header the Standard Webhooks way.
+
+    """
+
+
+WebhookDeliveryStatus: TypeAlias = Literal["pending", "succeeded", "failed", "skipped"]
+"""
+`pending` until an attempt succeeds (`succeeded`) or the last retry fails (`failed`).
+`skipped` was not sent, such as when the account's monthly allowance was used up;
+`last_error` says why.
+
+"""
+
+
+class WebhookDelivery(TypedDict):
+    """
+    One event sent, or to be sent, to one endpoint.
+    """
+
+    id: str
+    endpoint_id: str
+    event_id: str
+    """
+    The event's id, which the `webhook-id` header carries.
+    """
+    event_type: WebhookEventType
+    test: bool
+    """
+    True for a test event.
+    """
+    status: WebhookDeliveryStatus
+    attempts: int
+    """
+    The attempts made so far.
+    """
+    next_attempt_at: str | None
+    """
+    When the next attempt is due while the delivery is pending, null otherwise.
+    """
+    last_attempt_at: str | None
+    last_status_code: int | None
+    """
+    The HTTP status the last attempt got, or null when it got none, such as on a timeout.
+    """
+    last_error: str | None
+    """
+    Why the last attempt failed, or why the delivery was skipped or failed without an attempt.
+    """
+    created_at: str
+
+
+class WebhookAttempt(TypedDict):
+    """
+    One attempt of a delivery, for the delivery log.
+    """
+
+    n: int
+    """
+    The attempt's number, from 1.
+    """
+    at: str
+    status_code: int | None
+    """
+    The HTTP status, or null when there was no response.
+    """
+    duration_ms: int
+    error_class: str | None
+    """
+    What went wrong, or null on success: `dns`, `blocked_address`, `connect`, `tls`, `timeout`,
+    `http_status`, `redirect`, `too_large` or `invalid_endpoint`. New classes may be added.
+
+    """
+    error: str | None
+    """
+    A sentence about the failure, or null on success.
+    """
+    response: str | None
+    """
+    The first 512 bytes of the response body, or null without one.
+    """
+
+
 class Problem(TypedDict):
     """
     An RFC 9457 problem detail.
@@ -721,6 +931,25 @@ class Problem(TypedDict):
     resets_at: NotRequired[str]
     """
     With `quota_exhausted`, when the next period's allowance starts.
+    """
+    reason: NotRequired[str]
+    """
+    Refines `code` when the plan is what stopped the request. `webhook_endpoint_limit` on a 403
+    `forbidden` means the account has as many webhook endpoints as its plan includes. New values
+    can appear, so treat an unknown one like its absence.
+
+    """
+    plan: NotRequired[str]
+    """
+    With `quota_exhausted` or a plan `reason`, the account's plan id.
+    """
+    allowance: NotRequired[int]
+    """
+    With `quota_exhausted`, the requests the plan includes each period.
+    """
+    upgrade_url: NotRequired[str]
+    """
+    With `quota_exhausted` or a plan `reason`, the portal page that compares plans for this limit.
     """
 
 
@@ -748,6 +977,76 @@ class ChangedEntityList(TypedDict):
     Where this window ended. Poll the next one with `from` set to it.
     """
     next_cursor: NextCursor
+
+
+class WebhookEndpointList(TypedDict):
+    data: list[WebhookEndpoint]
+
+
+class WebhookEndpointCreate(TypedDict):
+    url: str
+    """
+    An `https` URL on a public host, without a user name or password.
+    """
+    description: NotRequired[str]
+    """
+    A note for you, such as what the endpoint feeds.
+    """
+    format: NotRequired[WebhookFormat]
+    event_types: NotRequired[list[WebhookEventType]]
+    """
+    The event types to send. Empty or left out means every type.
+    """
+    leagues: NotRequired[list[LeagueAlias]]
+    """
+    The leagues whose games to send. Empty or left out means every league your plan includes.
+    """
+    team_ids: NotRequired[list[str]]
+    """
+    Only games either of these teams plays.
+    """
+    game_ids: NotRequired[list[str]]
+    """
+    Only these games.
+    """
+
+
+class WebhookEndpointUpdate(TypedDict):
+    """
+    The fields to change. A field left out, or null, stays as it is; an empty filter matches everything.
+    """
+
+    url: NotRequired[str]
+    description: NotRequired[str]
+    format: NotRequired[WebhookFormat]
+    event_types: NotRequired[list[WebhookEventType]]
+    leagues: NotRequired[list[LeagueAlias]]
+    team_ids: NotRequired[list[str]]
+    game_ids: NotRequired[list[str]]
+    enabled: NotRequired[bool]
+    """
+    False disables the endpoint; true enables it again.
+    """
+
+
+class WebhookTestRequest(TypedDict):
+    event_type: WebhookEventType
+
+
+class WebhookDeliveryList(TypedDict):
+    data: list[WebhookDelivery]
+    next_before: str | None
+    """
+    Pass as `before` for the next page; null on the last page.
+    """
+
+
+class WebhookDeliveryDetail(WebhookDelivery):
+    """
+    A delivery with its attempts, oldest first.
+    """
+
+    attempt_log: list[WebhookAttempt]
 
 
 class League(TypedDict):
@@ -843,77 +1142,62 @@ class Player(TypedDict):
     updated_at: str
 
 
-class Game(TypedDict):
-    id: str
-    league: LeagueAlias
-    season_id: str
-    week_id: str | None
-    title: str | None
+class GameWeather(TypedDict):
     """
-    A named game's title, such as a bowl.
-    """
-    game_type: Literal["regular", "playoff", "preseason", "exhibition", "allstar"]
-    status: GameStatus
-    coverage: Literal["full", "basic", "score_only"]
-    """
-    How much the feed covers. `full` has play-by-play; `score_only` has the score alone.
-    """
-    scheduled_at: str
-    """
-    When the game starts. For a `time_tbd` game it is the start of the game's US Eastern
-    day, not a start time, and a game whose date isn't fixed yet, such as an NFL flex game,
-    can still move to another day.
+    Weather for one hour at a game's venue. Forecast values are the National Weather
+    Service's, converted to both unit systems.
 
     """
-    venue_id: str | None
-    neutral_site: bool
-    home_team_id: str
-    away_team_id: str
-    home_team_alias: NotRequired[str]
-    """
-    The home team's `alias`, copied from its Team so a schedule reads without a lookup; the
-    Team has the colours. A game change journaled before a team was renamed keeps the old
-    name when the stream or the changes endpoint replays it. Two teams in a league can share
-    an alias, so identify teams by id.
 
+    source: Literal["nws"]
     """
-    home_team_market: NotRequired[str]
+    `nws`: the US National Weather Service.
     """
-    The home team's `market`, copied from its Team.
+    kind: Literal["forecast"]
     """
-    home_team_name: NotRequired[str]
+    `forecast`: a forecast for the hour, not an observation.
     """
-    The home team's `name`, copied from its Team.
+    forecast_for: str
     """
-    away_team_alias: NotRequired[str]
+    The start of the forecast hour, the hour that contains the game's scheduled start.
     """
-    The away team's `alias`, copied from its Team.
+    issued_at: str
     """
-    away_team_market: NotRequired[str]
+    When the forecast these values come from was issued.
     """
-    The away team's `market`, copied from its Team.
+    temperature_f: int
+    temperature_c: float
     """
-    away_team_name: NotRequired[str]
+    Degrees Celsius to one decimal place.
     """
-    The away team's `name`, copied from its Team.
+    wind_speed_mph: int
     """
-    home_score: int | None
-    away_score: int | None
-    attendance: int | None
-    started_at: str | None
+    Sustained wind.
     """
-    When the first play happened, from the play-by-play's own wall clock, counting only plays that carry one. Null until such a play arrives.
+    wind_speed_kph: int
     """
-    ended_at: str | None
+    Sustained wind.
     """
-    When the last play happened, from the play-by-play's own wall clock, counting only plays that carry one, once the game is over. Null until then, or when no play carries one.
+    wind_direction: CompassPoint | None
     """
-    rescheduled_from_id: str | None
+    Where the wind blows from. Null when the forecast gives none.
     """
-    For a makeup game, the postponed game it replaces, when known.
+    wind_direction_degrees: int | None
     """
-    version: Version
-    updated_at: str
+    The bearing of `wind_direction`'s compass point in whole degrees, 0 for north. Null with it.
+    """
+    precipitation_chance: int | None
+    """
+    Chance of precipitation in percent. Null when the forecast gives none.
+    """
+    relative_humidity: int | None
+    """
+    Relative humidity in percent. Null when the forecast gives none.
+    """
+    conditions: str
+    """
+    The forecast's short description of the hour.
+    """
 
 
 class LiveState(TypedDict):
@@ -1193,21 +1477,6 @@ class LeagueList(TypedDict):
     data: list[League]
 
 
-class GameList(TypedDict):
-    data: list[Game]
-    teams: list[Team]
-    """
-    The teams the page's games reference.
-    """
-    live_states: list[LiveState]
-    """
-    The live states of the page's games, by `game_id`. A game without live data yet, as
-    before it starts, has none.
-
-    """
-    next_cursor: NextCursor
-
-
 class WeekList(TypedDict):
     data: list[SeasonWeek]
     seasons: list[Season]
@@ -1230,22 +1499,6 @@ class TeamDetail(TypedDict):
 
 class PlayerDetail(TypedDict):
     player: Player
-
-
-class GameDetail(TypedDict):
-    game: Game
-    live_state: LiveState | None
-    """
-    Null until the game has live data.
-    """
-    home_team: Team
-    away_team: Team
-    venue: Venue | None
-    period_scores: list[PeriodScore]
-    seq: Seq
-    """
-    The position in the game's stream this response reflects. Resume a subscription from it.
-    """
 
 
 class GameRosterList(TypedDict):
@@ -1292,6 +1545,89 @@ class LeaderList(TypedDict):
     next_cursor: NextCursor
 
 
+class Game(TypedDict):
+    id: str
+    league: LeagueAlias
+    season_id: str
+    week_id: str | None
+    title: str | None
+    """
+    A named game's title, such as a bowl.
+    """
+    game_type: Literal["regular", "playoff", "preseason", "exhibition", "allstar"]
+    status: GameStatus
+    coverage: Literal["full", "basic", "score_only"]
+    """
+    How much the feed covers. `full` has play-by-play; `score_only` has the score alone.
+    """
+    scheduled_at: str
+    """
+    When the game starts. For a `time_tbd` game it is the start of the game's US Eastern
+    day, not a start time, and a game whose date isn't fixed yet, such as an NFL flex game,
+    can still move to another day.
+
+    """
+    venue_id: str | None
+    neutral_site: bool
+    home_team_id: str
+    away_team_id: str
+    home_team_alias: NotRequired[str]
+    """
+    The home team's `alias`, copied from its Team so a schedule reads without a lookup; the
+    Team has the colours. A game change journaled before a team was renamed keeps the old
+    name when the stream or the changes endpoint replays it. Two teams in a league can share
+    an alias, so identify teams by id.
+
+    """
+    home_team_market: NotRequired[str]
+    """
+    The home team's `market`, copied from its Team.
+    """
+    home_team_name: NotRequired[str]
+    """
+    The home team's `name`, copied from its Team.
+    """
+    away_team_alias: NotRequired[str]
+    """
+    The away team's `alias`, copied from its Team.
+    """
+    away_team_market: NotRequired[str]
+    """
+    The away team's `market`, copied from its Team.
+    """
+    away_team_name: NotRequired[str]
+    """
+    The away team's `name`, copied from its Team.
+    """
+    home_score: int | None
+    away_score: int | None
+    attendance: int | None
+    started_at: str | None
+    """
+    When the first play happened, from the play-by-play's own wall clock, counting only plays that carry one. Null until such a play arrives.
+    """
+    ended_at: str | None
+    """
+    When the last play happened, from the play-by-play's own wall clock, counting only plays that carry one, once the game is over. Null until then, or when no play carries one.
+    """
+    rescheduled_from_id: str | None
+    """
+    For a makeup game, the postponed game it replaces, when known.
+    """
+    weather: NotRequired[GameWeather | None]
+    """
+    The US National Weather Service's hourly forecast for the hour of the game's scheduled
+    start, for games at outdoor venues in the United States, in the NFL, college football,
+    MLB, MLS and the NWSL. It is first set about 24 hours before the start, refreshed
+    until the game starts, and then kept as it stood. Null for venues with a fixed or
+    retractable roof, venues outside the United States or not yet covered, games more than
+    24 hours away, and games without a start time.
+
+    """
+    version: Version
+    updated_at: str
+
+
 class PlayGroup(TypedDict):
     """
     A drive (football), an at-bat (baseball) or a possession. Ordered by `sequence`, which a
@@ -1336,6 +1672,37 @@ class BaseballPlay(TypedDict):
 
     play_type: BaseballPlayType
     pitch: BaseballPitch | None
+
+
+class GameList(TypedDict):
+    data: list[Game]
+    teams: list[Team]
+    """
+    The teams the page's games reference.
+    """
+    live_states: list[LiveState]
+    """
+    The live states of the page's games, by `game_id`. A game without live data yet, as
+    before it starts, has none.
+
+    """
+    next_cursor: NextCursor
+
+
+class GameDetail(TypedDict):
+    game: Game
+    live_state: LiveState | None
+    """
+    Null until the game has live data.
+    """
+    home_team: Team
+    away_team: Team
+    venue: Venue | None
+    period_scores: list[PeriodScore]
+    seq: Seq
+    """
+    The position in the game's stream this response reflects. Resume a subscription from it.
+    """
 
 
 class PlayGroupList(TypedDict):
@@ -1481,6 +1848,25 @@ class Change(TypedDict):
     payload: EntityPayload
 
 
+class WebhookEventData(TypedDict):
+    game: Game
+    """
+    The game as of `seq`.
+    """
+    live_state: LiveState | None
+    """
+    The game's live state as of `seq`, or null before the feed has one.
+    """
+    play: Play | None
+    """
+    The newest play behind the event, such as the scoring play of a `score.changed`, or null when no play caused it.
+    """
+    previous: WebhookPrevious | None
+    """
+    What the game showed in the event before this one, or null on the first.
+    """
+
+
 class PlayList(TypedDict):
     data: list[Play]
     next_cursor: NextCursor
@@ -1501,3 +1887,40 @@ class ChangeList(TypedDict):
     """
     The oldest seq the stream still holds.
     """
+
+
+class WebhookEvent(TypedDict):
+    """
+    The body of every webhook request in the default `statpad` format. The game, its live state
+    and the play behind the event use the same schemas as the REST API. Deliveries are at least
+    once, so deduplicate on `id`, which the `webhook-id` header repeats. Retries can reorder
+    events; `seq` orders them.
+
+    """
+
+    id: str
+    """
+    The event's id, the same on every retry of every delivery of it.
+    """
+    type: WebhookEventType
+    created_at: str
+    """
+    When Statpad recorded the event.
+    """
+    test: bool
+    """
+    True for a test event sent from the portal or the test endpoint, whose data comes from a recorded game.
+    """
+    league: LeagueAlias
+    game_id: str
+    seq: Seq
+    """
+    The position in the game's `game:<id>` stream that the event reflects. A later event has a
+    higher seq, and the game's changes endpoint returns what followed it.
+
+    """
+    period: int | None
+    """
+    For `period.started` and `period.ended`, the period that started or ended. Null otherwise.
+    """
+    data: WebhookEventData
