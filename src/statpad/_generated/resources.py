@@ -28,6 +28,15 @@ from .models import (
     TeamDetail,
     TeamList,
     TransactionList,
+    WebhookDelivery,
+    WebhookDeliveryDetail,
+    WebhookDeliveryList,
+    WebhookEndpoint,
+    WebhookEndpointCreate,
+    WebhookEndpointList,
+    WebhookEndpointUpdate,
+    WebhookEndpointWithSecret,
+    WebhookTestRequest,
     WeekList,
 )
 
@@ -760,7 +769,7 @@ class LeagueNews:
     ) -> APIResponse[Any]:
         """List current injuries
 
-        Open injuries, each with its latest report. Filled for the NFL and NHL. Other leagues return an empty list.
+        Open injuries, each with its latest report. Filled for the NFL, NHL, MLB, NBA and WNBA. Other leagues return an empty list.
 
         Args:
             league: The league's alias.
@@ -872,6 +881,195 @@ class Changes:
         )
 
 
+class Webhooks:
+    """Endpoints that Statpad POSTs signed game events to, their signing secrets, test events and
+    the delivery log. See [Webhooks](https://statpad.dev/docs/webhooks)."""
+
+    def __init__(self, client: Statpad) -> None:
+        self._client = client
+
+    def list_webhook_endpoints(self) -> APIResponse[WebhookEndpointList]:
+        """List webhook endpoints
+
+        The account's webhook endpoints, oldest first. Their signing secrets are never returned here.
+
+        `GET /v1/webhook-endpoints` (`listWebhookEndpoints`)
+        """
+        return self._client.get(
+            "/v1/webhook-endpoints",
+        )
+
+    def create_webhook_endpoint(
+        self, *, body: WebhookEndpointCreate
+    ) -> APIResponse[WebhookEndpointWithSecret]:
+        """Create a webhook endpoint
+
+        Adds an endpoint that Statpad sends matching game events to, and returns it with its signing
+        secret. The secret is shown only in this response, so store it now.
+
+        The URL must be `https` on a public host. Each plan allows a number of endpoints; creating
+        one past it returns 403.
+
+        `POST /v1/webhook-endpoints` (`createWebhookEndpoint`)
+        """
+        return self._client.request(
+            "POST",
+            "/v1/webhook-endpoints",
+            body=body,
+        )
+
+    def get_webhook_endpoint(self, endpoint_id: str) -> APIResponse[WebhookEndpoint]:
+        """Get a webhook endpoint
+
+        Args:
+            endpoint_id: The webhook endpoint's id.
+
+        `GET /v1/webhook-endpoints/{endpoint_id}` (`getWebhookEndpoint`)
+        """
+        return self._client.get(
+            "/v1/webhook-endpoints/{endpoint_id}",
+            path_params={"endpoint_id": endpoint_id},
+        )
+
+    def update_webhook_endpoint(
+        self, endpoint_id: str, *, body: WebhookEndpointUpdate
+    ) -> APIResponse[WebhookEndpoint]:
+        """Update a webhook endpoint
+
+        Changes the fields sent and leaves the rest as they are. `enabled: false` disables the
+        endpoint and drops the deliveries waiting for it; `enabled: true` enables it again, however
+        it was disabled, without replaying what it missed.
+
+        Args:
+            endpoint_id: The webhook endpoint's id.
+            body: The fields to change. A field left out, or null, stays as it is; an empty filter matches everything.
+
+        `PATCH /v1/webhook-endpoints/{endpoint_id}` (`updateWebhookEndpoint`)
+        """
+        return self._client.request(
+            "PATCH",
+            "/v1/webhook-endpoints/{endpoint_id}",
+            path_params={"endpoint_id": endpoint_id},
+            body=body,
+        )
+
+    def delete_webhook_endpoint(self, endpoint_id: str) -> APIResponse[None]:
+        """Delete a webhook endpoint
+
+        Deletes the endpoint. Nothing more is sent to it, and its delivery log goes with it.
+
+        Args:
+            endpoint_id: The webhook endpoint's id.
+
+        `DELETE /v1/webhook-endpoints/{endpoint_id}` (`deleteWebhookEndpoint`)
+        """
+        return self._client.request(
+            "DELETE",
+            "/v1/webhook-endpoints/{endpoint_id}",
+            path_params={"endpoint_id": endpoint_id},
+        )
+
+    def rotate_webhook_endpoint_secret(
+        self, endpoint_id: str
+    ) -> APIResponse[WebhookEndpointWithSecret]:
+        """Rotate a webhook endpoint's secret
+
+        Gives the endpoint a new signing secret and returns it, only in this response. The secret
+        from before the first rotation keeps signing beside the new one for 24 hours from that
+        rotation, so `webhook-signature` carries both and a receiver can switch secrets without
+        rejecting events. Rotating again inside that window replaces only the newest secret: any
+        secret issued in between stops signing immediately, so if you already deployed it, deploy the
+        new one right away. Concurrent rotations leave one current secret, and the secrets the others
+        returned don't sign.
+
+        Args:
+            endpoint_id: The webhook endpoint's id.
+
+        `POST /v1/webhook-endpoints/{endpoint_id}/rotate-secret` (`rotateWebhookEndpointSecret`)
+        """
+        return self._client.request(
+            "POST",
+            "/v1/webhook-endpoints/{endpoint_id}/rotate-secret",
+            path_params={"endpoint_id": endpoint_id},
+        )
+
+    def send_webhook_test_event(
+        self, endpoint_id: str, *, body: WebhookTestRequest
+    ) -> APIResponse[WebhookDelivery]:
+        """Send a test event
+
+        Queues a test event of the given type to the endpoint, enabled or not, through the same
+        delivery path as real events. Its data comes from a recorded game and it has `test: true`.
+        Poll the returned delivery to see the attempt.
+
+        Args:
+            endpoint_id: The webhook endpoint's id.
+
+        `POST /v1/webhook-endpoints/{endpoint_id}/test` (`sendWebhookTestEvent`)
+        """
+        return self._client.request(
+            "POST",
+            "/v1/webhook-endpoints/{endpoint_id}/test",
+            path_params={"endpoint_id": endpoint_id},
+            body=body,
+        )
+
+    def list_webhook_deliveries(
+        self, endpoint_id: str, *, before: str | None = None, limit: int | None = None
+    ) -> APIResponse[WebhookDeliveryList]:
+        """List an endpoint's deliveries
+
+        The endpoint's deliveries from the last 14 days, newest first. Pass `next_before` back as
+        `before` for the next page until it is null.
+
+        Args:
+            endpoint_id: The webhook endpoint's id.
+            before: `next_before` from the previous page: list the deliveries created before this one.
+            limit: Page size.
+
+        `GET /v1/webhook-endpoints/{endpoint_id}/deliveries` (`listWebhookDeliveries`)
+        """
+        return self._client.get(
+            "/v1/webhook-endpoints/{endpoint_id}/deliveries",
+            path_params={"endpoint_id": endpoint_id},
+            query={"before": before, "limit": limit},
+        )
+
+    def get_webhook_delivery(
+        self, endpoint_id: str, delivery_id: str
+    ) -> APIResponse[WebhookDeliveryDetail]:
+        """Get a delivery with its attempts
+
+        Args:
+            endpoint_id: The webhook endpoint's id.
+
+        `GET /v1/webhook-endpoints/{endpoint_id}/deliveries/{delivery_id}` (`getWebhookDelivery`)
+        """
+        return self._client.get(
+            "/v1/webhook-endpoints/{endpoint_id}/deliveries/{delivery_id}",
+            path_params={"endpoint_id": endpoint_id, "delivery_id": delivery_id},
+        )
+
+    def resend_webhook_delivery(
+        self, endpoint_id: str, delivery_id: str
+    ) -> APIResponse[WebhookDelivery]:
+        """Resend a delivery
+
+        Sends a delivery that succeeded, failed or was skipped again, from its first attempt, with
+        the same event id. A pending delivery is returned as it is.
+
+        Args:
+            endpoint_id: The webhook endpoint's id.
+
+        `POST /v1/webhook-endpoints/{endpoint_id}/deliveries/{delivery_id}/resend` (`resendWebhookDelivery`)
+        """
+        return self._client.request(
+            "POST",
+            "/v1/webhook-endpoints/{endpoint_id}/deliveries/{delivery_id}/resend",
+            path_params={"endpoint_id": endpoint_id, "delivery_id": delivery_id},
+        )
+
+
 class SyncGroups:
     """The operation groups of `Statpad`, one per API tag."""
 
@@ -883,6 +1081,7 @@ class SyncGroups:
     players: Players
     league_news: LeagueNews
     changes: Changes
+    webhooks: Webhooks
 
     def _bind_groups(self, client: Statpad) -> None:
         self.leagues = Leagues(client)
@@ -893,6 +1092,7 @@ class SyncGroups:
         self.players = Players(client)
         self.league_news = LeagueNews(client)
         self.changes = Changes(client)
+        self.webhooks = Webhooks(client)
 
 
 class AsyncLeagues:
@@ -1620,7 +1820,7 @@ class AsyncLeagueNews:
     ) -> APIResponse[Any]:
         """List current injuries
 
-        Open injuries, each with its latest report. Filled for the NFL and NHL. Other leagues return an empty list.
+        Open injuries, each with its latest report. Filled for the NFL, NHL, MLB, NBA and WNBA. Other leagues return an empty list.
 
         Args:
             league: The league's alias.
@@ -1732,6 +1932,195 @@ class AsyncChanges:
         )
 
 
+class AsyncWebhooks:
+    """Endpoints that Statpad POSTs signed game events to, their signing secrets, test events and
+    the delivery log. See [Webhooks](https://statpad.dev/docs/webhooks)."""
+
+    def __init__(self, client: AsyncStatpad) -> None:
+        self._client = client
+
+    async def list_webhook_endpoints(self) -> APIResponse[WebhookEndpointList]:
+        """List webhook endpoints
+
+        The account's webhook endpoints, oldest first. Their signing secrets are never returned here.
+
+        `GET /v1/webhook-endpoints` (`listWebhookEndpoints`)
+        """
+        return await self._client.get(
+            "/v1/webhook-endpoints",
+        )
+
+    async def create_webhook_endpoint(
+        self, *, body: WebhookEndpointCreate
+    ) -> APIResponse[WebhookEndpointWithSecret]:
+        """Create a webhook endpoint
+
+        Adds an endpoint that Statpad sends matching game events to, and returns it with its signing
+        secret. The secret is shown only in this response, so store it now.
+
+        The URL must be `https` on a public host. Each plan allows a number of endpoints; creating
+        one past it returns 403.
+
+        `POST /v1/webhook-endpoints` (`createWebhookEndpoint`)
+        """
+        return await self._client.request(
+            "POST",
+            "/v1/webhook-endpoints",
+            body=body,
+        )
+
+    async def get_webhook_endpoint(self, endpoint_id: str) -> APIResponse[WebhookEndpoint]:
+        """Get a webhook endpoint
+
+        Args:
+            endpoint_id: The webhook endpoint's id.
+
+        `GET /v1/webhook-endpoints/{endpoint_id}` (`getWebhookEndpoint`)
+        """
+        return await self._client.get(
+            "/v1/webhook-endpoints/{endpoint_id}",
+            path_params={"endpoint_id": endpoint_id},
+        )
+
+    async def update_webhook_endpoint(
+        self, endpoint_id: str, *, body: WebhookEndpointUpdate
+    ) -> APIResponse[WebhookEndpoint]:
+        """Update a webhook endpoint
+
+        Changes the fields sent and leaves the rest as they are. `enabled: false` disables the
+        endpoint and drops the deliveries waiting for it; `enabled: true` enables it again, however
+        it was disabled, without replaying what it missed.
+
+        Args:
+            endpoint_id: The webhook endpoint's id.
+            body: The fields to change. A field left out, or null, stays as it is; an empty filter matches everything.
+
+        `PATCH /v1/webhook-endpoints/{endpoint_id}` (`updateWebhookEndpoint`)
+        """
+        return await self._client.request(
+            "PATCH",
+            "/v1/webhook-endpoints/{endpoint_id}",
+            path_params={"endpoint_id": endpoint_id},
+            body=body,
+        )
+
+    async def delete_webhook_endpoint(self, endpoint_id: str) -> APIResponse[None]:
+        """Delete a webhook endpoint
+
+        Deletes the endpoint. Nothing more is sent to it, and its delivery log goes with it.
+
+        Args:
+            endpoint_id: The webhook endpoint's id.
+
+        `DELETE /v1/webhook-endpoints/{endpoint_id}` (`deleteWebhookEndpoint`)
+        """
+        return await self._client.request(
+            "DELETE",
+            "/v1/webhook-endpoints/{endpoint_id}",
+            path_params={"endpoint_id": endpoint_id},
+        )
+
+    async def rotate_webhook_endpoint_secret(
+        self, endpoint_id: str
+    ) -> APIResponse[WebhookEndpointWithSecret]:
+        """Rotate a webhook endpoint's secret
+
+        Gives the endpoint a new signing secret and returns it, only in this response. The secret
+        from before the first rotation keeps signing beside the new one for 24 hours from that
+        rotation, so `webhook-signature` carries both and a receiver can switch secrets without
+        rejecting events. Rotating again inside that window replaces only the newest secret: any
+        secret issued in between stops signing immediately, so if you already deployed it, deploy the
+        new one right away. Concurrent rotations leave one current secret, and the secrets the others
+        returned don't sign.
+
+        Args:
+            endpoint_id: The webhook endpoint's id.
+
+        `POST /v1/webhook-endpoints/{endpoint_id}/rotate-secret` (`rotateWebhookEndpointSecret`)
+        """
+        return await self._client.request(
+            "POST",
+            "/v1/webhook-endpoints/{endpoint_id}/rotate-secret",
+            path_params={"endpoint_id": endpoint_id},
+        )
+
+    async def send_webhook_test_event(
+        self, endpoint_id: str, *, body: WebhookTestRequest
+    ) -> APIResponse[WebhookDelivery]:
+        """Send a test event
+
+        Queues a test event of the given type to the endpoint, enabled or not, through the same
+        delivery path as real events. Its data comes from a recorded game and it has `test: true`.
+        Poll the returned delivery to see the attempt.
+
+        Args:
+            endpoint_id: The webhook endpoint's id.
+
+        `POST /v1/webhook-endpoints/{endpoint_id}/test` (`sendWebhookTestEvent`)
+        """
+        return await self._client.request(
+            "POST",
+            "/v1/webhook-endpoints/{endpoint_id}/test",
+            path_params={"endpoint_id": endpoint_id},
+            body=body,
+        )
+
+    async def list_webhook_deliveries(
+        self, endpoint_id: str, *, before: str | None = None, limit: int | None = None
+    ) -> APIResponse[WebhookDeliveryList]:
+        """List an endpoint's deliveries
+
+        The endpoint's deliveries from the last 14 days, newest first. Pass `next_before` back as
+        `before` for the next page until it is null.
+
+        Args:
+            endpoint_id: The webhook endpoint's id.
+            before: `next_before` from the previous page: list the deliveries created before this one.
+            limit: Page size.
+
+        `GET /v1/webhook-endpoints/{endpoint_id}/deliveries` (`listWebhookDeliveries`)
+        """
+        return await self._client.get(
+            "/v1/webhook-endpoints/{endpoint_id}/deliveries",
+            path_params={"endpoint_id": endpoint_id},
+            query={"before": before, "limit": limit},
+        )
+
+    async def get_webhook_delivery(
+        self, endpoint_id: str, delivery_id: str
+    ) -> APIResponse[WebhookDeliveryDetail]:
+        """Get a delivery with its attempts
+
+        Args:
+            endpoint_id: The webhook endpoint's id.
+
+        `GET /v1/webhook-endpoints/{endpoint_id}/deliveries/{delivery_id}` (`getWebhookDelivery`)
+        """
+        return await self._client.get(
+            "/v1/webhook-endpoints/{endpoint_id}/deliveries/{delivery_id}",
+            path_params={"endpoint_id": endpoint_id, "delivery_id": delivery_id},
+        )
+
+    async def resend_webhook_delivery(
+        self, endpoint_id: str, delivery_id: str
+    ) -> APIResponse[WebhookDelivery]:
+        """Resend a delivery
+
+        Sends a delivery that succeeded, failed or was skipped again, from its first attempt, with
+        the same event id. A pending delivery is returned as it is.
+
+        Args:
+            endpoint_id: The webhook endpoint's id.
+
+        `POST /v1/webhook-endpoints/{endpoint_id}/deliveries/{delivery_id}/resend` (`resendWebhookDelivery`)
+        """
+        return await self._client.request(
+            "POST",
+            "/v1/webhook-endpoints/{endpoint_id}/deliveries/{delivery_id}/resend",
+            path_params={"endpoint_id": endpoint_id, "delivery_id": delivery_id},
+        )
+
+
 class AsyncGroups:
     """The operation groups of `AsyncStatpad`, one per API tag."""
 
@@ -1743,6 +2132,7 @@ class AsyncGroups:
     players: AsyncPlayers
     league_news: AsyncLeagueNews
     changes: AsyncChanges
+    webhooks: AsyncWebhooks
 
     def _bind_groups(self, client: AsyncStatpad) -> None:
         self.leagues = AsyncLeagues(client)
@@ -1753,3 +2143,4 @@ class AsyncGroups:
         self.players = AsyncPlayers(client)
         self.league_news = AsyncLeagueNews(client)
         self.changes = AsyncChanges(client)
+        self.webhooks = AsyncWebhooks(client)
