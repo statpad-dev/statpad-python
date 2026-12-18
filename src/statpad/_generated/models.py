@@ -600,7 +600,7 @@ class DepthChartEntry(TypedDict):
     position: str
     depth: int
     """
-    1 is the starter.
+    1 is the starter. In a derived chart (see `derived`) it is the player's rank at the position.
     """
     player_id: str
 
@@ -636,6 +636,16 @@ class Transaction(TypedDict):
     description: str
     effective_on: str
     announced_at: str
+    derived: NotRequired[bool]
+    """
+    `true` when Statpad derived the move from the team rosters it keeps, because no announced
+    transactions are available for the league: in `epl`, `laliga`, `bundesliga`, `seriea`,
+    `ligue1`, `ligamx`, `mls` and `nwsl`, with `type` `roster_joined`, `roster_left` or
+    `roster_moved` and Statpad's own `description`. It says what the rosters show, not what a
+    club announced. `false` for an announced transaction. Changes journaled before
+    2026-12-19 leave it out; they are all announced transactions.
+
+    """
 
 
 EntityType: TypeAlias = Literal[
@@ -1464,6 +1474,16 @@ class DepthChart(TypedDict):
     season_id: str
     week_id: str | None
     effective_at: str
+    derived: NotRequired[bool]
+    """
+    `true` when Statpad derived the chart from the team's recent games, because no published
+    chart exists for the league: in `ncaab` and `wnba` a playing rotation (unit `rotation`,
+    ranked by games started, then minutes, over the team's last 10 games), and in every soccer
+    league a likely starting XI (unit `lineup`, by formation slot, over its last 5 matches).
+    It is not a coach's depth chart or a confirmed lineup. `false` for a published depth
+    chart. Changes journaled before 2026-12-19 leave it out; they are all published charts.
+
+    """
     entries: list[DepthChartEntry]
 
 
