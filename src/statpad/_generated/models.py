@@ -208,8 +208,8 @@ class HockeySituation(TypedDict):
     """
     The live hockey context. Periods 1-3 are regulation and 4 the overtime, 5 minutes in the regular season
     and 20 in the playoffs, where every later period is another 20-minute overtime. A regular-season game
-    still tied after overtime goes to a shootout, period 5. Manpower is on each play as `strength`; there is
-    no live power-play state.
+    still tied after overtime goes to a shootout, period 5. Each play carries its team's manpower as
+    `strength`. The skater counts and goalie flags here say who is on the ice while a period is played.
 
     """
 
@@ -220,6 +220,25 @@ class HockeySituation(TypedDict):
     away_shootout: int | None
     """
     Goals the away team scored in the shootout, null until one starts.
+    """
+    home_skaters: NotRequired[int | None]
+    """
+    Skaters the home team has on the ice, not counting its goalie, so 6 with the goalie pulled for an
+    extra attacker. Null when unknown, between periods and until a period's opening faceoff, in a
+    shootout and after the game, and for a goalie pulled while short-handed. Changes journaled before the field existed leave it out.
+
+    """
+    away_skaters: NotRequired[int | None]
+    """
+    Skaters the away team has on the ice, not counting its goalie. Null or left out as `home_skaters` is.
+    """
+    home_goalie: NotRequired[bool | None]
+    """
+    Whether the home team's goalie is on the ice, false while he is pulled. Null whenever `home_skaters` is.
+    """
+    away_goalie: NotRequired[bool | None]
+    """
+    Whether the away team's goalie is on the ice, false while he is pulled. Null whenever `away_skaters` is.
     """
 
 
