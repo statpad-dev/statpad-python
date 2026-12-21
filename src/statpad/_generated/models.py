@@ -45,6 +45,135 @@ Preseason, regular season, postseason, play-in tournament or all-star.
 """
 
 
+class Standing(TypedDict):
+    """
+    A team's overall regular-season record and conference seed.
+    """
+
+    team_id: str
+    """
+    The team's Statpad ID.
+    """
+    alias: str
+    """
+    The team's short alias.
+    """
+    name: str
+    """
+    The team's name as returned by the teams endpoint.
+    """
+    division: str
+    """
+    The team's division.
+    """
+    division_key: str
+    """
+    The slug to pass as the division filter.
+    """
+    seed: int
+    """
+    The team's conference rank; not a guarantee of playoff qualification.
+    """
+    wins: int
+    losses: int
+    ties: int
+    """
+    Ties in the NFL; always zero in the NBA.
+    """
+    win_percent: float
+    """
+    Win percentage as a fraction from 0 to 1.
+    """
+    division_games_behind: float
+    """
+    Games behind the division leader.
+    """
+
+
+class HockeyStanding(TypedDict):
+    """
+    An NHL team's regular-season record and conference rank.
+    """
+
+    team_id: str
+    """
+    The team's Statpad ID.
+    """
+    alias: str
+    """
+    The team's short alias.
+    """
+    name: str
+    """
+    The team's name as returned by the teams endpoint.
+    """
+    games_played: int
+    wins: int
+    losses: int
+    """
+    Regulation losses.
+    """
+    points: int
+    goals_for: int
+    goals_against: int
+    goal_difference: int
+    division: str
+    """
+    The team's division.
+    """
+    division_key: str
+    """
+    The slug to pass as the division filter.
+    """
+    seed: int
+    """
+    Conference rank. Does not indicate playoff qualification or wild-card position.
+    """
+    overtime_losses: int
+    """
+    Losses in overtime or a shootout.
+    """
+    regulation_wins: int
+    regulation_overtime_wins: int
+    """
+    Wins in regulation or overtime. Excludes shootout wins.
+    """
+
+
+class SoccerStanding(TypedDict):
+    """
+    A soccer team's regular-season record and league rank.
+    """
+
+    team_id: str
+    """
+    The team's Statpad ID.
+    """
+    alias: str
+    """
+    The team's short alias.
+    """
+    name: str
+    """
+    The team's name as returned by the teams endpoint.
+    """
+    games_played: int
+    wins: int
+    losses: int
+    points: int
+    """
+    League table points, including any adjustments.
+    """
+    goals_for: int
+    goals_against: int
+    goal_difference: int
+    rank: int
+    """
+    Position in the league table.
+    """
+    draws: int
+
+
 class SeasonWeek(TypedDict):
     id: str
     season_id: str
@@ -1124,6 +1253,32 @@ class Season(TypedDict):
     ends_on: str | None
 
 
+class StandingsConference(TypedDict):
+    """
+    A conference's teams in seed order.
+    """
+
+    key: str
+    """
+    The slug to pass as the conference filter.
+    """
+    name: str
+    entries: list[Standing]
+
+
+class HockeyStandingsConference(TypedDict):
+    """
+    An NHL conference's teams in conference rank order.
+    """
+
+    key: str
+    """
+    The slug to pass as the conference filter.
+    """
+    name: str
+    entries: list[HockeyStanding]
+
+
 class Venue(TypedDict):
     id: str
     name: str
@@ -1600,6 +1755,34 @@ class LeaderList(TypedDict):
     data: list[Leader]
     players: list[Player]
     next_cursor: NextCursor
+
+
+class Standings(TypedDict):
+    """
+    The latest available regular-season standings for a league.
+    """
+
+    league: LeagueAlias
+    year: int
+    """
+    The year the season starts.
+    """
+    updated_at: str
+    """
+    When this version of the standings was recorded.
+    """
+    conferences: list[StandingsConference]
+    """
+    NFL and NBA conference standings. An empty array for NHL and soccer.
+    """
+    hockey_conferences: NotRequired[list[HockeyStandingsConference]]
+    """
+    NHL conference standings. Present only for NHL.
+    """
+    table: NotRequired[list[SoccerStanding]]
+    """
+    Soccer league table in rank order. Present only for soccer.
+    """
 
 
 class Game(TypedDict):
