@@ -25,6 +25,7 @@ from .models import (
     RosterList,
     SeasonType,
     Seq,
+    Standings,
     TeamDetail,
     TeamList,
     TransactionList,
@@ -57,6 +58,67 @@ class Leagues:
         """
         return self._client.get(
             "/v1/leagues",
+        )
+
+    @overload
+    def get_standings(
+        self,
+        league: LeagueAlias,
+        *,
+        conference: str | None = None,
+        division: str | None = None,
+        if_none_match: None = None,
+    ) -> APIResponse[Standings]: ...
+    @overload
+    def get_standings(
+        self,
+        league: LeagueAlias,
+        *,
+        conference: str | None = None,
+        division: str | None = None,
+        if_none_match: str | None,
+    ) -> APIResponse[Standings | None]: ...
+    def get_standings(
+        self,
+        league: LeagueAlias,
+        *,
+        conference: str | None = None,
+        division: str | None = None,
+        if_none_match: str | None = None,
+    ) -> APIResponse[Any]:
+        """Get standings
+
+        Get the latest regular-season standings. `year` is the year the season starts.
+
+        - `nfl` and `nba` return `conferences` ordered by conference seed.
+        - `nhl` returns `hockey_conferences` ordered by conference rank and `conferences: []`.
+          The `eastern` conference has `atlantic` and `metropolitan`. The `western` conference
+          has `central` and `pacific`. Conference rank does not indicate wild-card position or
+          playoff qualification.
+        - `epl`, `laliga`, `bundesliga` and `seriea` return a league `table` ordered by
+          rank and `conferences: []`. Table points include any adjustments. Passing either
+          filter, including an empty value, returns 400.
+
+        For NFL, NBA and NHL, `conference` and `division` limit the result without changing team
+        ranks or records. You can pass both when the division belongs to the conference.
+        An invalid key or mismatched pair returns 400. See [filter keys and examples](https://statpad.dev/docs/coverage#standings).
+        An accessible league without standings returns 404. Send the response's `ETag` in
+        `If-None-Match` to get a 304 with no body when the view has not changed.
+
+        Args:
+            league: The league's alias.
+            conference: An exact lowercase NFL, NBA or NHL conference key from the response, such as `afc` or `eastern`. Omit for soccer.
+            division: An exact lowercase NFL, NBA or NHL division key from the response, such as `afc-east` or `atlantic`. Omit for soccer.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/standings` (`getStandings`)
+        """
+        return self._client.get(
+            "/v1/{league}/standings",
+            path_params={"league": league},
+            query={"conference": conference, "division": division},
+            if_none_match=if_none_match,
         )
 
 
@@ -1108,6 +1170,67 @@ class AsyncLeagues:
         """
         return await self._client.get(
             "/v1/leagues",
+        )
+
+    @overload
+    async def get_standings(
+        self,
+        league: LeagueAlias,
+        *,
+        conference: str | None = None,
+        division: str | None = None,
+        if_none_match: None = None,
+    ) -> APIResponse[Standings]: ...
+    @overload
+    async def get_standings(
+        self,
+        league: LeagueAlias,
+        *,
+        conference: str | None = None,
+        division: str | None = None,
+        if_none_match: str | None,
+    ) -> APIResponse[Standings | None]: ...
+    async def get_standings(
+        self,
+        league: LeagueAlias,
+        *,
+        conference: str | None = None,
+        division: str | None = None,
+        if_none_match: str | None = None,
+    ) -> APIResponse[Any]:
+        """Get standings
+
+        Get the latest regular-season standings. `year` is the year the season starts.
+
+        - `nfl` and `nba` return `conferences` ordered by conference seed.
+        - `nhl` returns `hockey_conferences` ordered by conference rank and `conferences: []`.
+          The `eastern` conference has `atlantic` and `metropolitan`. The `western` conference
+          has `central` and `pacific`. Conference rank does not indicate wild-card position or
+          playoff qualification.
+        - `epl`, `laliga`, `bundesliga` and `seriea` return a league `table` ordered by
+          rank and `conferences: []`. Table points include any adjustments. Passing either
+          filter, including an empty value, returns 400.
+
+        For NFL, NBA and NHL, `conference` and `division` limit the result without changing team
+        ranks or records. You can pass both when the division belongs to the conference.
+        An invalid key or mismatched pair returns 400. See [filter keys and examples](https://statpad.dev/docs/coverage#standings).
+        An accessible league without standings returns 404. Send the response's `ETag` in
+        `If-None-Match` to get a 304 with no body when the view has not changed.
+
+        Args:
+            league: The league's alias.
+            conference: An exact lowercase NFL, NBA or NHL conference key from the response, such as `afc` or `eastern`. Omit for soccer.
+            division: An exact lowercase NFL, NBA or NHL division key from the response, such as `afc-east` or `atlantic`. Omit for soccer.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/standings` (`getStandings`)
+        """
+        return await self._client.get(
+            "/v1/{league}/standings",
+            path_params={"league": league},
+            query={"conference": conference, "division": division},
+            if_none_match=if_none_match,
         )
 
 
