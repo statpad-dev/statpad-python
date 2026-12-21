@@ -62,7 +62,7 @@ Each method returns an `APIResponse`. Its `data` is the parsed body and its `res
 
 | Attribute | Methods |
 | --- | --- |
-| `leagues` | `list_leagues` |
+| `leagues` | `list_leagues`, `get_standings` |
 | `games` | `list_games`, `get_game`, `list_game_roster`, `list_weeks` |
 | `play_by_play` | `list_plays`, `list_play_groups` |
 | `statistics` | `get_box_score`, `list_player_stats`, `list_leaders` |
@@ -176,7 +176,7 @@ while True:
 
 ## Conditional requests
 
-Reads of a game, its plays, roster and box score, of a league's games and weeks, and of teams, players and injuries return an `ETag` header. Pass it back as `if_none_match`, and if nothing changed the API answers 304 with no body. The client doesn't raise on a 304. It returns `data` as `None` and `not_modified` as `True`:
+Reads of a game, its plays, roster and box score, of a league's games, weeks and standings, and of teams, players and injuries return an `ETag` header. Pass it back as `if_none_match`, and if nothing changed the API answers 304 with no body. The client doesn't raise on a 304. It returns `data` as `None` and `not_modified` as `True`:
 
 ```python
 first = statpad.statistics.get_box_score("nfl", game_id)
@@ -215,7 +215,7 @@ Use `with Statpad()` or call `close()`, or `async with AsyncStatpad()` or `await
 
 ## Versioning
 
-The package follows [semantic versioning](https://semver.org). Until 1.0, a minor release can include breaking changes, so pin a minor version, such as `statpad~=0.1.0`.
+The package follows [semantic versioning](https://semver.org). Until 1.0, a minor release can include breaking changes, so pin a minor version, such as `statpad~=0.2.0`.
 
 ## Support
 
