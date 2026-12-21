@@ -70,6 +70,7 @@ Each method returns an `APIResponse`. Its `data` is the parsed body and its `res
 | `players` | `get_player`, `list_player_stats` |
 | `league_news` | `list_injuries`, `list_transactions` |
 | `changes` | `list_game_changes`, `list_changed_entities` |
+| `webhooks` | `list_webhook_endpoints`, `create_webhook_endpoint`, `get_webhook_endpoint`, `update_webhook_endpoint`, `delete_webhook_endpoint`, `rotate_webhook_endpoint_secret`, `send_webhook_test_event`, `list_webhook_deliveries`, `get_webhook_delivery`, `resend_webhook_delivery` |
 
 `list_player_stats` is in two groups. Both call the same endpoint.
 
@@ -95,7 +96,7 @@ for page in paginate(statpad.play_by_play.list_plays, "nfl", game_id):
         print(play["description"])
 ```
 
-It passes your arguments through and adds each page's `next_cursor` as `cursor`. It yields whole pages instead of single items, because each page also carries the teams or players its items refer to. It accepts only methods that page by cursor, so mypy and Pyright reject `list_game_changes`, which pages by sequence number, and at run time it raises `TypeError`. With `AsyncStatpad`, use `paginate_async` and `async for`.
+It passes your arguments through and adds each page's `next_cursor` as `cursor`. It yields whole pages instead of single items, because each page also carries the teams or players its items refer to. It accepts only methods that page by cursor, so mypy and Pyright reject `list_game_changes`, which pages by sequence number, and at run time it raises `TypeError`. `list_webhook_deliveries` pages by `before` instead: pass each page's `next_before` back until it's `None`. With `AsyncStatpad`, use `paginate_async` and `async for`.
 
 ## Period labels
 
