@@ -96,7 +96,7 @@ for page in paginate(statpad.play_by_play.list_plays, "nfl", game_id):
         print(play["description"])
 ```
 
-It passes your arguments through and adds each page's `next_cursor` as `cursor`. It yields whole pages instead of single items, because each page also carries the teams or players its items refer to. It accepts only methods that page by cursor, so mypy and Pyright reject `list_game_changes`, which pages by sequence number, and at run time it raises `TypeError`. With `AsyncStatpad`, use `paginate_async` and `async for`.
+It passes your arguments through and adds each page's `next_cursor` as `cursor`. It yields whole pages instead of single items, because each page also carries the teams or players its items refer to. It accepts only methods that page by cursor, so mypy and Pyright reject `list_game_changes`, which pages by sequence number, and at run time it raises `TypeError`. `list_webhook_deliveries` pages by `before` instead: pass each page's `next_before` back until it's `None`. With `AsyncStatpad`, use `paginate_async` and `async for`.
 
 ## Period labels
 
