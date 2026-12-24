@@ -204,7 +204,7 @@ class Games:
                 seasons it is the next week with games once they are scheduled, and until then the last
                 week played. Send it without `date`, `from`, `to` and `week_id`. A league without weeks
                 returns 400.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
@@ -339,7 +339,7 @@ class Games:
 
         Args:
             league: The league's alias.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
@@ -395,7 +395,7 @@ class PlayByPlay:
 
         Args:
             league: The league's alias.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
@@ -444,7 +444,7 @@ class PlayByPlay:
 
         Args:
             league: The league's alias.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
@@ -507,7 +507,7 @@ class Statistics:
             league: The league's alias.
             season_year: Only this season year.
             season_type: Only this season phase.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
 
         `GET /v1/{league}/players/{player_id}/stats` (`listPlayerStats`)
@@ -544,6 +544,9 @@ class Statistics:
         id, so pages are stable. An unknown `category` or `stat` returns an empty list, and a
         season Statpad doesn't hold returns 404.
 
+        College football totals cover the whole season, bowls and playoff included, so rank them
+        with `REG`. `PST` returns an empty list there.
+
         Args:
             league: The league's alias.
             year: The year the season starts, so the 2026-27 NBA season is 2026.
@@ -554,7 +557,7 @@ class Statistics:
             min_games: Fewest games played.
             qualifier: A second stat a player needs at least `qualifier_min` of, such as attempts.
             qualifier_min: The lowest value of `qualifier` a player needs.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
 
         `GET /v1/{league}/seasons/{year}/{season_type}/leaders` (`listLeaders`)
@@ -611,7 +614,7 @@ class Teams:
 
         Args:
             league: The league's alias.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
@@ -688,7 +691,7 @@ class Teams:
         Args:
             league: The league's alias.
             date: The roster as of this day. Defaults to today in US Eastern time.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
@@ -777,7 +780,7 @@ class Players:
             league: The league's alias.
             season_year: Only this season year.
             season_type: Only this season phase.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
 
         `GET /v1/{league}/players/{player_id}/stats` (`listPlayerStats`)
@@ -836,7 +839,7 @@ class LeagueNews:
         Args:
             league: The league's alias.
             team_id: Only this team's injuries.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
@@ -865,7 +868,7 @@ class LeagueNews:
         Args:
             league: The league's alias.
             since: Earliest announcement time, inclusive.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
 
         `GET /v1/{league}/transactions` (`listTransactions`)
@@ -931,7 +934,7 @@ class Changes:
             league: The league's alias.
             from_: Where the window starts, inclusive. Send the same `from` with every `cursor`.
             to: Where the window should end. Statpad ignores it on later pages.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
 
         `GET /v1/{league}/changes` (`listChangedEntities`)
@@ -1316,7 +1319,7 @@ class AsyncGames:
                 seasons it is the next week with games once they are scheduled, and until then the last
                 week played. Send it without `date`, `from`, `to` and `week_id`. A league without weeks
                 returns 400.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
@@ -1451,7 +1454,7 @@ class AsyncGames:
 
         Args:
             league: The league's alias.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
@@ -1507,7 +1510,7 @@ class AsyncPlayByPlay:
 
         Args:
             league: The league's alias.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
@@ -1556,7 +1559,7 @@ class AsyncPlayByPlay:
 
         Args:
             league: The league's alias.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
@@ -1619,7 +1622,7 @@ class AsyncStatistics:
             league: The league's alias.
             season_year: Only this season year.
             season_type: Only this season phase.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
 
         `GET /v1/{league}/players/{player_id}/stats` (`listPlayerStats`)
@@ -1656,6 +1659,9 @@ class AsyncStatistics:
         id, so pages are stable. An unknown `category` or `stat` returns an empty list, and a
         season Statpad doesn't hold returns 404.
 
+        College football totals cover the whole season, bowls and playoff included, so rank them
+        with `REG`. `PST` returns an empty list there.
+
         Args:
             league: The league's alias.
             year: The year the season starts, so the 2026-27 NBA season is 2026.
@@ -1666,7 +1672,7 @@ class AsyncStatistics:
             min_games: Fewest games played.
             qualifier: A second stat a player needs at least `qualifier_min` of, such as attempts.
             qualifier_min: The lowest value of `qualifier` a player needs.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
 
         `GET /v1/{league}/seasons/{year}/{season_type}/leaders` (`listLeaders`)
@@ -1723,7 +1729,7 @@ class AsyncTeams:
 
         Args:
             league: The league's alias.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
@@ -1800,7 +1806,7 @@ class AsyncTeams:
         Args:
             league: The league's alias.
             date: The roster as of this day. Defaults to today in US Eastern time.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
@@ -1889,7 +1895,7 @@ class AsyncPlayers:
             league: The league's alias.
             season_year: Only this season year.
             season_type: Only this season phase.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
 
         `GET /v1/{league}/players/{player_id}/stats` (`listPlayerStats`)
@@ -1948,7 +1954,7 @@ class AsyncLeagueNews:
         Args:
             league: The league's alias.
             team_id: Only this team's injuries.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
@@ -1977,7 +1983,7 @@ class AsyncLeagueNews:
         Args:
             league: The league's alias.
             since: Earliest announcement time, inclusive.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
 
         `GET /v1/{league}/transactions` (`listTransactions`)
@@ -2043,7 +2049,7 @@ class AsyncChanges:
             league: The league's alias.
             from_: Where the window starts, inclusive. Send the same `from` with every `cursor`.
             to: Where the window should end. Statpad ignores it on later pages.
-            cursor: `next_cursor` from the previous page. Omit it for the first page.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
 
         `GET /v1/{league}/changes` (`listChangedEntities`)
