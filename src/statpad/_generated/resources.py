@@ -19,6 +19,7 @@ from .models import (
     LeagueAlias,
     LeagueList,
     PlayerDetail,
+    PlayerList,
     PlayerSeasonStatsList,
     PlayGroupList,
     PlayList,
@@ -737,6 +738,77 @@ class Players:
 
     def __init__(self, client: Statpad) -> None:
         self._client = client
+
+    @overload
+    def list_players(
+        self,
+        league: LeagueAlias,
+        *,
+        search: str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: None = None,
+    ) -> APIResponse[PlayerList]: ...
+    @overload
+    def list_players(
+        self,
+        league: LeagueAlias,
+        *,
+        search: str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: str | None,
+    ) -> APIResponse[PlayerList | None]: ...
+    def list_players(
+        self,
+        league: LeagueAlias,
+        *,
+        search: str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: str | None = None,
+    ) -> APIResponse[Any]:
+        """List players or search them by name
+
+        Every player the league's game rosters, team rosters, depth charts, injury reports or season
+        stats hold, or with `search` only those whose name matches.
+
+        Team rosters are kept all year, so MLB and the WNBA list the players on their clubs' rosters
+        now, while their games and season stats start with their 2027 seasons. When a league's
+        players can't be read, the answer is a 503 whose `Retry-After` says when to try again.
+
+        Args:
+            league: The league's alias.
+            search: A name or part of one, from 2 letters to 100 characters and at most 8 words. Case, accents
+                and punctuation don't matter, and words match in any order from their start, so `mahomes`,
+                `pat mah` and `Mahomes, Patrick` all find Patrick Mahomes. One word of three letters or
+                more by itself is also found inside a name, after the names that start with it. Well-known
+                nicknames work too.
+
+                Add a team, position or jersey number to tell players apart, as in `Allen BUF`,
+                `Smith Eagles WR`, `Gabriel center back` or `Judge 99`. Only players it is true of are
+                returned. Other words, as in `that receiver Smith on the Eagles` or `Mahomes stats`, are left
+                out when nobody is found with them.
+
+                When no name fits well, players with one much like it are returned with `match` set to
+                `suggestion`: one or two words are a letter or two off, or spelled the way the name sounds,
+                as in `Drew Dowdy` for Drew Doughty.
+
+                Send the same `search` with every `cursor`. A cursor from another search or league is a
+                400, and so is one from before the league's players last changed.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
+            limit: Page size.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/players` (`listPlayers`)
+        """
+        return self._client.get(
+            "/v1/{league}/players",
+            path_params={"league": league},
+            query={"search": search, "cursor": cursor, "limit": limit},
+            if_none_match=if_none_match,
+        )
 
     @overload
     def get_player(
@@ -1852,6 +1924,77 @@ class AsyncPlayers:
 
     def __init__(self, client: AsyncStatpad) -> None:
         self._client = client
+
+    @overload
+    async def list_players(
+        self,
+        league: LeagueAlias,
+        *,
+        search: str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: None = None,
+    ) -> APIResponse[PlayerList]: ...
+    @overload
+    async def list_players(
+        self,
+        league: LeagueAlias,
+        *,
+        search: str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: str | None,
+    ) -> APIResponse[PlayerList | None]: ...
+    async def list_players(
+        self,
+        league: LeagueAlias,
+        *,
+        search: str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: str | None = None,
+    ) -> APIResponse[Any]:
+        """List players or search them by name
+
+        Every player the league's game rosters, team rosters, depth charts, injury reports or season
+        stats hold, or with `search` only those whose name matches.
+
+        Team rosters are kept all year, so MLB and the WNBA list the players on their clubs' rosters
+        now, while their games and season stats start with their 2027 seasons. When a league's
+        players can't be read, the answer is a 503 whose `Retry-After` says when to try again.
+
+        Args:
+            league: The league's alias.
+            search: A name or part of one, from 2 letters to 100 characters and at most 8 words. Case, accents
+                and punctuation don't matter, and words match in any order from their start, so `mahomes`,
+                `pat mah` and `Mahomes, Patrick` all find Patrick Mahomes. One word of three letters or
+                more by itself is also found inside a name, after the names that start with it. Well-known
+                nicknames work too.
+
+                Add a team, position or jersey number to tell players apart, as in `Allen BUF`,
+                `Smith Eagles WR`, `Gabriel center back` or `Judge 99`. Only players it is true of are
+                returned. Other words, as in `that receiver Smith on the Eagles` or `Mahomes stats`, are left
+                out when nobody is found with them.
+
+                When no name fits well, players with one much like it are returned with `match` set to
+                `suggestion`: one or two words are a letter or two off, or spelled the way the name sounds,
+                as in `Drew Dowdy` for Drew Doughty.
+
+                Send the same `search` with every `cursor`. A cursor from another search or league is a
+                400, and so is one from before the league's players last changed.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
+            limit: Page size.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/players` (`listPlayers`)
+        """
+        return await self._client.get(
+            "/v1/{league}/players",
+            path_params={"league": league},
+            query={"search": search, "cursor": cursor, "limit": limit},
+            if_none_match=if_none_match,
+        )
 
     @overload
     async def get_player(
