@@ -834,7 +834,7 @@ class LeagueNews:
     ) -> APIResponse[Any]:
         """List current injuries
 
-        Open injuries, each with its latest report. Filled for the NFL, NHL, MLB, NBA and WNBA. Other leagues return an empty list.
+        Open injuries, each with its latest report. The NFL, NHL, MLB, NBA, WNBA, MLS and NWSL have injury reports, and NCAAF and NCAAB have game availability reports. Other leagues return an empty list.
 
         Args:
             league: The league's alias.
@@ -1949,7 +1949,7 @@ class AsyncLeagueNews:
     ) -> APIResponse[Any]:
         """List current injuries
 
-        Open injuries, each with its latest report. Filled for the NFL, NHL, MLB, NBA and WNBA. Other leagues return an empty list.
+        Open injuries, each with its latest report. The NFL, NHL, MLB, NBA, WNBA, MLS and NWSL have injury reports, and NCAAF and NCAAB have game availability reports. Other leagues return an empty list.
 
         Args:
             league: The league's alias.
