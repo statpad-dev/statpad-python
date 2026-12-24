@@ -30,6 +30,18 @@ class WeekSchedule(TypedDict):
     games: int
 
 
+PlayerMatch: TypeAlias = Literal["exact", "nickname", "partial", "suggestion"]
+"""
+- `exact`: the search has the player's whole name, in any order.
+- `nickname`: the search is a nickname on Statpad's list, such as `SGA`.
+- `partial`: the search has part of the name, such as the last name, or the whole name when
+  only one of them has a suffix such as Jr. Check that it is who you mean.
+- `suggestion`: nobody has the name searched for, and this one is spelled or sounds much like it. Confirm
+  it before you use the player.
+
+"""
+
+
 LeagueAlias: TypeAlias = str
 """
 A league's public alias, such as `nfl` or `ncaaf`.
@@ -1139,6 +1151,26 @@ class Problem(TypedDict):
     """
 
 
+class PlayerListing(TypedDict):
+    """
+    What tells one player from another. Read the player by `id` for the rest.
+    """
+
+    id: str
+    full_name: str
+    first_name: str
+    last_name: str
+    primary_position: str | None
+    team_id: str | None
+    """
+    The team in this league whose roster the player is on today, or null when Statpad has none.
+    """
+    match: PlayerMatch | None
+    """
+    How the player matches `search`, or null without one.
+    """
+
+
 class BoxScore(TypedDict):
     game_id: str
     period_scores: list[PeriodScore]
@@ -1717,6 +1749,21 @@ class WeekList(TypedDict):
 
 class TeamDetail(TypedDict):
     team: Team
+
+
+class PlayerList(TypedDict):
+    data: list[PlayerListing]
+    teams: list[Team]
+    ambiguous: bool | None
+    """
+    True when `search` may mean another player as well as the first one, even if `limit`
+    leaves the other out. That includes a first player with exactly the name searched for, when
+    the name is most of another's: `Elias Pettersson` may also be Elias N. Pettersson, and
+    `Josh Williams` Joshua Williams. Tell them apart by team and position, or search with more
+    of the name. Null without `search`.
+
+    """
+    next_cursor: NextCursor
 
 
 class PlayerDetail(TypedDict):
