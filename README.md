@@ -67,7 +67,7 @@ Each method returns an `APIResponse`. Its `data` is the parsed body and its `res
 | `play_by_play` | `list_plays`, `list_play_groups` |
 | `statistics` | `get_box_score`, `list_player_stats`, `list_leaders` |
 | `teams` | `list_teams`, `get_team`, `get_team_roster`, `get_depth_chart` |
-| `players` | `get_player`, `list_player_stats` |
+| `players` | `list_players`, `get_player`, `list_player_stats` |
 | `league_news` | `list_injuries`, `list_transactions` |
 | `changes` | `list_game_changes`, `list_changed_entities` |
 | `webhooks` | `list_webhook_endpoints`, `create_webhook_endpoint`, `get_webhook_endpoint`, `update_webhook_endpoint`, `delete_webhook_endpoint`, `rotate_webhook_endpoint_secret`, `send_webhook_test_event`, `list_webhook_deliveries`, `get_webhook_delivery`, `resend_webhook_delivery` |
