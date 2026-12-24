@@ -216,7 +216,7 @@ Use `with Statpad()` or call `close()`, or `async with AsyncStatpad()` or `await
 
 ## Versioning
 
-The package follows [semantic versioning](https://semver.org). Until 1.0, a minor release can include breaking changes, so pin a minor version, such as `statpad~=0.2.0`.
+The package follows [semantic versioning](https://semver.org). Until 1.0, a minor release can include breaking changes, so pin a minor version, such as `statpad~=0.3.0`.
 
 ## Support
 
