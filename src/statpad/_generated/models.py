@@ -186,6 +186,49 @@ class SoccerStanding(TypedDict):
     draws: int
 
 
+class ConferenceTableEntry(TypedDict):
+    """
+    A team's regular-season records and its position in its conference.
+    """
+
+    team_id: str
+    """
+    The team's Statpad ID.
+    """
+    alias: str
+    """
+    The team's short alias.
+    """
+    name: str
+    """
+    The team's name as returned by the teams endpoint.
+    """
+    rank: int
+    """
+    Position in the conference. Does not indicate postseason qualification.
+    """
+    wins: int
+    """
+    Wins against any opponent, including in a conference championship or tournament. Bowls, the playoff and the NCAA tournament don't count.
+    """
+    losses: int
+    """
+    Losses to any opponent, counted like `wins`.
+    """
+    win_percent: float
+    """
+    Overall win percentage as a fraction from 0 to 1.
+    """
+    conference_wins: int
+    """
+    Wins in regular conference games, so conference championship and tournament games don't count.
+    """
+    conference_losses: int
+    """
+    Losses in regular conference games, counted like `conference_wins`.
+    """
+
+
 class SeasonWeek(TypedDict):
     id: str
     season_id: str
@@ -433,13 +476,25 @@ class PeriodScore(TypedDict):
 
 class GameRosterEntry(TypedDict):
     """
-    A player dressed for one game, with the team, jersey and position for that game.
+    A player on one game's roster, with the team, jersey and position for that game. The feed
+    decides who is on it, and it can hold players who didn't play. The box score doesn't settle who
+    did: a player can play without recording a stat, and in soccer an unused substitute has a line
+    of zeros.
+
     """
 
     game_id: str
     player_id: str
     team_id: str
     status: Literal["active", "inactive", "did_not_play", "ejected"]
+    """
+    `did_not_play` is a player who was listed but never came on. It is set in basketball and
+    soccer once the game is final, since until then anyone on the bench may still play.
+    `ejected` is a basketball player sent out of the game, even from the bench. Everyone else is `active`,
+    including players on the bench of a game underway. In football, hockey and baseball
+    everyone is `active`, which doesn't mean they played.
+
+    """
     starter: bool
     position: str | None
     jersey: str | None
@@ -516,6 +571,11 @@ FootballPlayType: TypeAlias = Literal[
     "timeout",
     "other",
 ]
+"""
+The kind of play. `other` covers the end of a period and the two-minute warning, and also most safeties and
+many plays with a fumble.
+
+"""
 
 
 SoccerPlayType: TypeAlias = Literal[
@@ -871,7 +931,7 @@ A position in a stream. 0 is before the first change.
 
 StreamName: TypeAlias = str
 """
-`game:<game id>` carries one game: the game, its live state, game roster, play groups, plays
+`game:<game id>` carries one game, by its `id` from `GET /v1/{league}/games`: the game, its live state, game roster, play groups, plays
 and stats. `league:<alias>` carries the league's shared data: teams, players, venues,
 seasons and weeks, plus rosters, injuries, transactions and depth charts. Its snapshot never
 lists transactions, and the stream only announces new ones: subscribe first, keep the
@@ -1321,6 +1381,19 @@ class HockeyStandingsConference(TypedDict):
     entries: list[HockeyStanding]
 
 
+class ConferenceTable(TypedDict):
+    """
+    A conference's teams in rank order. College football's independents are listed as a conference.
+    """
+
+    key: str
+    """
+    The slug to pass as the conference filter.
+    """
+    name: str
+    entries: list[ConferenceTableEntry]
+
+
 class Venue(TypedDict):
     id: str
     name: str
@@ -1560,9 +1633,11 @@ class FootballPlay(TypedDict):
     """
     air_yards: int | None
     """
-    How far past the line of scrimmage the receiver caught the ball, negative behind it: the play's pass
-    yards minus the yards after the catch. Null on incompletions, on every other play and in college
-    football, whose feed has no yards after the catch.
+    How far past the line of scrimmage the receiver caught the ball, negative behind it: the yards the
+    catch gained, before any penalty, minus the yards after the catch. Null on incompletions, on every
+    other play and in college football, whose feed has no yards after the catch. Also null on the few
+    completions where it can't be worked out reliably, such as one with a lateral or one that penalties
+    wiped out.
 
     """
     penalty_yards: int | None
@@ -1632,6 +1707,22 @@ class BasketballPlay(TypedDict):
     """
     court_x: int | None
     court_y: int | None
+    is_team_heave: NotRequired[bool | None]
+    """
+    True for a missed end-of-period heave the NBA charges to the team. It counts in neither the shooter's
+    field goal attempts nor the team's total, though the shooter is still in `participants`. False for every
+    other field goal, made heaves included. Null on anything else, and on a miss in a period's last seconds
+    until it's known. It can be null or change until the game is final, and in a later correction. On rare plays
+    it stays null.
+
+    """
+    clock_seconds_exact: NotRequired[float | None]
+    """
+    Seconds left in the period to the tenth, such as 46.4 where the play's `clock_seconds` is 47. Set in the
+    last minute of NBA and WNBA periods. Null where the feed gives whole seconds, and it can be null in games
+    that ended before the field was added: use `clock_seconds` there.
+
+    """
 
 
 class HockeyPlay(TypedDict):
@@ -1830,7 +1921,7 @@ class Standings(TypedDict):
     """
     conferences: list[StandingsConference]
     """
-    NFL and NBA conference standings. An empty array for NHL and soccer.
+    NFL and NBA conference standings. An empty array for every other league.
     """
     hockey_conferences: NotRequired[list[HockeyStandingsConference]]
     """
@@ -1839,6 +1930,10 @@ class Standings(TypedDict):
     table: NotRequired[list[SoccerStanding]]
     """
     Soccer league table in rank order. Present only for soccer.
+    """
+    conference_tables: NotRequired[list[ConferenceTable]]
+    """
+    NCAAF and NCAAB conference tables, ordered by conference name. Not present for the NFL, NBA, NHL or soccer.
     """
 
 
@@ -1876,7 +1971,10 @@ class Game(TypedDict):
     """
     coverage: Literal["full", "basic", "score_only"]
     """
-    How much the feed covers. `full` has play-by-play; `score_only` has the score alone.
+    How much of the game there is. `full` has play-by-play; `basic` has a roster or a box score
+    but no play-by-play; `score_only` has the score alone. It is settled when the game is over,
+    from what was collected, and is `full` until then.
+
     """
     scheduled_at: str
     """
@@ -2055,13 +2153,16 @@ class Play(TypedDict):
     period_half: PeriodHalf | None
     clock_seconds: int | None
     """
-    Seconds left in the period when the play happened. Null in soccer, whose events carry
-    `soccer.minute` instead. Null in a hockey shootout and in baseball, which have no clock.
+    Seconds left in the period when the play happened. On an NFL touchdown, usually when the play
+    ended. Null in soccer, whose events carry `soccer.minute` instead. Null in a hockey shootout and
+    in baseball, which have no clock.
 
     """
     wall_clock: str | None
     """
-    When the play happened, by the feed's own clock.
+    When the play happened, by the feed's own clock. In football it is about when the play started, not
+    the exact time of the snap. Plays can share a time, so order them by `sequence`, then `id`.
+
     """
     type: str
     """
@@ -2075,7 +2176,8 @@ class Play(TypedDict):
     A one-line summary of the play. Football, basketball, hockey and baseball plays carry the
     provider's play text. Soccer descriptions are Statpad's own, written from the event's fields, such
     as `Goal: Alysson (Aston Villa), left foot, assisted by John McGinn. Manchester United 0, Aston Villa 1.`
-    Read the structured fields rather than parsing this text, whose wording can change.
+    Use a structured field wherever there is one, because the wording can change. Some details, such as the
+    direction of an NFL pass or run, are only in the text.
 
     """
     team_id: str | None

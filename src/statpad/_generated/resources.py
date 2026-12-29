@@ -96,20 +96,25 @@ class Leagues:
           The `eastern` conference has `atlantic` and `metropolitan`. The `western` conference
           has `central` and `pacific`. Conference rank does not indicate wild-card position or
           playoff qualification.
-        - `epl`, `laliga`, `bundesliga` and `seriea` return a league `table` ordered by
-          rank and `conferences: []`. Table points include any adjustments. Passing either
+        - `ncaaf` and `ncaab` return `conference_tables`, one for each conference, with teams
+          ordered by conference rank, and `conferences: []`. Overall records include conference
+          championship and tournament games, but not bowls, the playoff or the NCAA tournament.
+        - `epl`, `laliga`, `bundesliga`, `seriea`, `ligue1`, `ucl` and `uel` return a league
+          `table` ordered by rank and `conferences: []`. Table points include any adjustments. Passing either
           filter, including an empty value, returns 400.
 
         For NFL, NBA and NHL, `conference` and `division` limit the result without changing team
         ranks or records. You can pass both when the division belongs to the conference.
+        NCAAF and NCAAB take `conference` only, and `division` returns 400.
         An invalid key or mismatched pair returns 400. See [filter keys and examples](https://statpad.dev/docs/coverage#standings).
-        An accessible league without standings returns 404. Send the response's `ETag` in
+        An accessible league without standings returns 404. An invalid filter still returns 400
+        there, except a college conference key, which can't be checked without standings. Send the response's `ETag` in
         `If-None-Match` to get a 304 with no body when the view has not changed.
 
         Args:
             league: The league's alias.
-            conference: An exact lowercase NFL, NBA or NHL conference key from the response, such as `afc` or `eastern`. Omit for soccer.
-            division: An exact lowercase NFL, NBA or NHL division key from the response, such as `afc-east` or `atlantic`. Omit for soccer.
+            conference: An exact lowercase conference key from the response, such as `afc`, `eastern` or `big-ten`. Omit for soccer.
+            division: An exact lowercase NFL, NBA or NHL division key from the response, such as `afc-east` or `atlantic`. Omit for college leagues and soccer.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
 
@@ -124,7 +129,7 @@ class Leagues:
 
 
 class Games:
-    """Schedules, games with their live state, and who dressed."""
+    """Schedules, games with their live state, and game rosters."""
 
     def __init__(self, client: Statpad) -> None:
         self._client = client
@@ -296,6 +301,7 @@ class Games:
 
         Args:
             league: The league's alias.
+            game_id: The game's `id` from `GET /v1/{league}/games`. It works only in the game's own league.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
 
@@ -336,10 +342,11 @@ class Games:
         limit: int | None = None,
         if_none_match: str | None = None,
     ) -> APIResponse[Any]:
-        """List the players dressed for a game
+        """List the players on a game's roster
 
         Args:
             league: The league's alias.
+            game_id: The game's `id` from `GET /v1/{league}/games`. It works only in the game's own league.
             cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
             if_none_match: An `ETag` from an earlier response. When it still matches,
@@ -396,6 +403,7 @@ class PlayByPlay:
 
         Args:
             league: The league's alias.
+            game_id: The game's `id` from `GET /v1/{league}/games`. It works only in the game's own league.
             cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
             if_none_match: An `ETag` from an earlier response. When it still matches,
@@ -445,6 +453,7 @@ class PlayByPlay:
 
         Args:
             league: The league's alias.
+            game_id: The game's `id` from `GET /v1/{league}/games`. It works only in the game's own league.
             cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
             if_none_match: An `ETag` from an earlier response. When it still matches,
@@ -481,6 +490,7 @@ class Statistics:
 
         Args:
             league: The league's alias.
+            game_id: The game's `id` from `GET /v1/{league}/games`. It works only in the game's own league.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
 
@@ -506,6 +516,7 @@ class Statistics:
 
         Args:
             league: The league's alias.
+            player_id: The player's `id` from `GET /v1/{league}/players`.
             season_year: Only this season year.
             season_type: Only this season phase.
             cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
@@ -644,6 +655,7 @@ class Teams:
 
         Args:
             league: The league's alias.
+            team_id: The team's `id` from `GET /v1/{league}/teams`. It works only in the team's own league.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
 
@@ -691,6 +703,7 @@ class Teams:
 
         Args:
             league: The league's alias.
+            team_id: The team's `id` from `GET /v1/{league}/teams`. It works only in the team's own league.
             date: The roster as of this day. Defaults to today in US Eastern time.
             cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
@@ -721,6 +734,7 @@ class Teams:
 
         Args:
             league: The league's alias.
+            team_id: The team's `id` from `GET /v1/{league}/teams`. It works only in the team's own league.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
 
@@ -825,6 +839,7 @@ class Players:
 
         Args:
             league: The league's alias.
+            player_id: The player's `id` from `GET /v1/{league}/players`.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
 
@@ -850,6 +865,7 @@ class Players:
 
         Args:
             league: The league's alias.
+            player_id: The player's `id` from `GET /v1/{league}/players`.
             season_year: Only this season year.
             season_type: Only this season phase.
             cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
@@ -973,6 +989,7 @@ class Changes:
 
         Args:
             league: The league's alias.
+            game_id: The game's `id` from `GET /v1/{league}/games`. It works only in the game's own league.
             after_seq: The last seq the client applied, or 0 for the start.
             limit: Page size.
 
@@ -1059,7 +1076,7 @@ class Webhooks:
         """Get a webhook endpoint
 
         Args:
-            endpoint_id: The webhook endpoint's id.
+            endpoint_id: The webhook endpoint's `id` from `GET /v1/webhook-endpoints`.
 
         `GET /v1/webhook-endpoints/{endpoint_id}` (`getWebhookEndpoint`)
         """
@@ -1078,7 +1095,7 @@ class Webhooks:
         it was disabled, without replaying what it missed.
 
         Args:
-            endpoint_id: The webhook endpoint's id.
+            endpoint_id: The webhook endpoint's `id` from `GET /v1/webhook-endpoints`.
             body: The fields to change. A field left out, or null, stays as it is; an empty filter matches everything.
 
         `PATCH /v1/webhook-endpoints/{endpoint_id}` (`updateWebhookEndpoint`)
@@ -1096,7 +1113,7 @@ class Webhooks:
         Deletes the endpoint. Nothing more is sent to it, and its delivery log goes with it.
 
         Args:
-            endpoint_id: The webhook endpoint's id.
+            endpoint_id: The webhook endpoint's `id` from `GET /v1/webhook-endpoints`.
 
         `DELETE /v1/webhook-endpoints/{endpoint_id}` (`deleteWebhookEndpoint`)
         """
@@ -1120,7 +1137,7 @@ class Webhooks:
         returned don't sign.
 
         Args:
-            endpoint_id: The webhook endpoint's id.
+            endpoint_id: The webhook endpoint's `id` from `GET /v1/webhook-endpoints`.
 
         `POST /v1/webhook-endpoints/{endpoint_id}/rotate-secret` (`rotateWebhookEndpointSecret`)
         """
@@ -1140,7 +1157,7 @@ class Webhooks:
         Poll the returned delivery to see the attempt.
 
         Args:
-            endpoint_id: The webhook endpoint's id.
+            endpoint_id: The webhook endpoint's `id` from `GET /v1/webhook-endpoints`.
 
         `POST /v1/webhook-endpoints/{endpoint_id}/test` (`sendWebhookTestEvent`)
         """
@@ -1160,7 +1177,7 @@ class Webhooks:
         `before` for the next page until it is null.
 
         Args:
-            endpoint_id: The webhook endpoint's id.
+            endpoint_id: The webhook endpoint's `id` from `GET /v1/webhook-endpoints`.
             before: `next_before` from the previous page: list the deliveries created before this one.
             limit: Page size.
 
@@ -1178,7 +1195,8 @@ class Webhooks:
         """Get a delivery with its attempts
 
         Args:
-            endpoint_id: The webhook endpoint's id.
+            endpoint_id: The webhook endpoint's `id` from `GET /v1/webhook-endpoints`.
+            delivery_id: The delivery's `id` from `GET /v1/webhook-endpoints/{endpoint_id}/deliveries`.
 
         `GET /v1/webhook-endpoints/{endpoint_id}/deliveries/{delivery_id}` (`getWebhookDelivery`)
         """
@@ -1196,7 +1214,8 @@ class Webhooks:
         the same event id. A pending delivery is returned as it is.
 
         Args:
-            endpoint_id: The webhook endpoint's id.
+            endpoint_id: The webhook endpoint's `id` from `GET /v1/webhook-endpoints`.
+            delivery_id: The delivery's `id` from `GET /v1/webhook-endpoints/{endpoint_id}/deliveries`.
 
         `POST /v1/webhook-endpoints/{endpoint_id}/deliveries/{delivery_id}/resend` (`resendWebhookDelivery`)
         """
@@ -1282,20 +1301,25 @@ class AsyncLeagues:
           The `eastern` conference has `atlantic` and `metropolitan`. The `western` conference
           has `central` and `pacific`. Conference rank does not indicate wild-card position or
           playoff qualification.
-        - `epl`, `laliga`, `bundesliga` and `seriea` return a league `table` ordered by
-          rank and `conferences: []`. Table points include any adjustments. Passing either
+        - `ncaaf` and `ncaab` return `conference_tables`, one for each conference, with teams
+          ordered by conference rank, and `conferences: []`. Overall records include conference
+          championship and tournament games, but not bowls, the playoff or the NCAA tournament.
+        - `epl`, `laliga`, `bundesliga`, `seriea`, `ligue1`, `ucl` and `uel` return a league
+          `table` ordered by rank and `conferences: []`. Table points include any adjustments. Passing either
           filter, including an empty value, returns 400.
 
         For NFL, NBA and NHL, `conference` and `division` limit the result without changing team
         ranks or records. You can pass both when the division belongs to the conference.
+        NCAAF and NCAAB take `conference` only, and `division` returns 400.
         An invalid key or mismatched pair returns 400. See [filter keys and examples](https://statpad.dev/docs/coverage#standings).
-        An accessible league without standings returns 404. Send the response's `ETag` in
+        An accessible league without standings returns 404. An invalid filter still returns 400
+        there, except a college conference key, which can't be checked without standings. Send the response's `ETag` in
         `If-None-Match` to get a 304 with no body when the view has not changed.
 
         Args:
             league: The league's alias.
-            conference: An exact lowercase NFL, NBA or NHL conference key from the response, such as `afc` or `eastern`. Omit for soccer.
-            division: An exact lowercase NFL, NBA or NHL division key from the response, such as `afc-east` or `atlantic`. Omit for soccer.
+            conference: An exact lowercase conference key from the response, such as `afc`, `eastern` or `big-ten`. Omit for soccer.
+            division: An exact lowercase NFL, NBA or NHL division key from the response, such as `afc-east` or `atlantic`. Omit for college leagues and soccer.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
 
@@ -1310,7 +1334,7 @@ class AsyncLeagues:
 
 
 class AsyncGames:
-    """Schedules, games with their live state, and who dressed."""
+    """Schedules, games with their live state, and game rosters."""
 
     def __init__(self, client: AsyncStatpad) -> None:
         self._client = client
@@ -1482,6 +1506,7 @@ class AsyncGames:
 
         Args:
             league: The league's alias.
+            game_id: The game's `id` from `GET /v1/{league}/games`. It works only in the game's own league.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
 
@@ -1522,10 +1547,11 @@ class AsyncGames:
         limit: int | None = None,
         if_none_match: str | None = None,
     ) -> APIResponse[Any]:
-        """List the players dressed for a game
+        """List the players on a game's roster
 
         Args:
             league: The league's alias.
+            game_id: The game's `id` from `GET /v1/{league}/games`. It works only in the game's own league.
             cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
             if_none_match: An `ETag` from an earlier response. When it still matches,
@@ -1582,6 +1608,7 @@ class AsyncPlayByPlay:
 
         Args:
             league: The league's alias.
+            game_id: The game's `id` from `GET /v1/{league}/games`. It works only in the game's own league.
             cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
             if_none_match: An `ETag` from an earlier response. When it still matches,
@@ -1631,6 +1658,7 @@ class AsyncPlayByPlay:
 
         Args:
             league: The league's alias.
+            game_id: The game's `id` from `GET /v1/{league}/games`. It works only in the game's own league.
             cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
             if_none_match: An `ETag` from an earlier response. When it still matches,
@@ -1667,6 +1695,7 @@ class AsyncStatistics:
 
         Args:
             league: The league's alias.
+            game_id: The game's `id` from `GET /v1/{league}/games`. It works only in the game's own league.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
 
@@ -1692,6 +1721,7 @@ class AsyncStatistics:
 
         Args:
             league: The league's alias.
+            player_id: The player's `id` from `GET /v1/{league}/players`.
             season_year: Only this season year.
             season_type: Only this season phase.
             cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
@@ -1830,6 +1860,7 @@ class AsyncTeams:
 
         Args:
             league: The league's alias.
+            team_id: The team's `id` from `GET /v1/{league}/teams`. It works only in the team's own league.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
 
@@ -1877,6 +1908,7 @@ class AsyncTeams:
 
         Args:
             league: The league's alias.
+            team_id: The team's `id` from `GET /v1/{league}/teams`. It works only in the team's own league.
             date: The roster as of this day. Defaults to today in US Eastern time.
             cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
@@ -1907,6 +1939,7 @@ class AsyncTeams:
 
         Args:
             league: The league's alias.
+            team_id: The team's `id` from `GET /v1/{league}/teams`. It works only in the team's own league.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
 
@@ -2011,6 +2044,7 @@ class AsyncPlayers:
 
         Args:
             league: The league's alias.
+            player_id: The player's `id` from `GET /v1/{league}/players`.
             if_none_match: An `ETag` from an earlier response. When it still matches,
                 the API answers 304 and the result's `data` is None.
 
@@ -2036,6 +2070,7 @@ class AsyncPlayers:
 
         Args:
             league: The league's alias.
+            player_id: The player's `id` from `GET /v1/{league}/players`.
             season_year: Only this season year.
             season_type: Only this season phase.
             cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
@@ -2159,6 +2194,7 @@ class AsyncChanges:
 
         Args:
             league: The league's alias.
+            game_id: The game's `id` from `GET /v1/{league}/games`. It works only in the game's own league.
             after_seq: The last seq the client applied, or 0 for the start.
             limit: Page size.
 
@@ -2245,7 +2281,7 @@ class AsyncWebhooks:
         """Get a webhook endpoint
 
         Args:
-            endpoint_id: The webhook endpoint's id.
+            endpoint_id: The webhook endpoint's `id` from `GET /v1/webhook-endpoints`.
 
         `GET /v1/webhook-endpoints/{endpoint_id}` (`getWebhookEndpoint`)
         """
@@ -2264,7 +2300,7 @@ class AsyncWebhooks:
         it was disabled, without replaying what it missed.
 
         Args:
-            endpoint_id: The webhook endpoint's id.
+            endpoint_id: The webhook endpoint's `id` from `GET /v1/webhook-endpoints`.
             body: The fields to change. A field left out, or null, stays as it is; an empty filter matches everything.
 
         `PATCH /v1/webhook-endpoints/{endpoint_id}` (`updateWebhookEndpoint`)
@@ -2282,7 +2318,7 @@ class AsyncWebhooks:
         Deletes the endpoint. Nothing more is sent to it, and its delivery log goes with it.
 
         Args:
-            endpoint_id: The webhook endpoint's id.
+            endpoint_id: The webhook endpoint's `id` from `GET /v1/webhook-endpoints`.
 
         `DELETE /v1/webhook-endpoints/{endpoint_id}` (`deleteWebhookEndpoint`)
         """
@@ -2306,7 +2342,7 @@ class AsyncWebhooks:
         returned don't sign.
 
         Args:
-            endpoint_id: The webhook endpoint's id.
+            endpoint_id: The webhook endpoint's `id` from `GET /v1/webhook-endpoints`.
 
         `POST /v1/webhook-endpoints/{endpoint_id}/rotate-secret` (`rotateWebhookEndpointSecret`)
         """
@@ -2326,7 +2362,7 @@ class AsyncWebhooks:
         Poll the returned delivery to see the attempt.
 
         Args:
-            endpoint_id: The webhook endpoint's id.
+            endpoint_id: The webhook endpoint's `id` from `GET /v1/webhook-endpoints`.
 
         `POST /v1/webhook-endpoints/{endpoint_id}/test` (`sendWebhookTestEvent`)
         """
@@ -2346,7 +2382,7 @@ class AsyncWebhooks:
         `before` for the next page until it is null.
 
         Args:
-            endpoint_id: The webhook endpoint's id.
+            endpoint_id: The webhook endpoint's `id` from `GET /v1/webhook-endpoints`.
             before: `next_before` from the previous page: list the deliveries created before this one.
             limit: Page size.
 
@@ -2364,7 +2400,8 @@ class AsyncWebhooks:
         """Get a delivery with its attempts
 
         Args:
-            endpoint_id: The webhook endpoint's id.
+            endpoint_id: The webhook endpoint's `id` from `GET /v1/webhook-endpoints`.
+            delivery_id: The delivery's `id` from `GET /v1/webhook-endpoints/{endpoint_id}/deliveries`.
 
         `GET /v1/webhook-endpoints/{endpoint_id}/deliveries/{delivery_id}` (`getWebhookDelivery`)
         """
@@ -2382,7 +2419,8 @@ class AsyncWebhooks:
         the same event id. A pending delivery is returned as it is.
 
         Args:
-            endpoint_id: The webhook endpoint's id.
+            endpoint_id: The webhook endpoint's `id` from `GET /v1/webhook-endpoints`.
+            delivery_id: The delivery's `id` from `GET /v1/webhook-endpoints/{endpoint_id}/deliveries`.
 
         `POST /v1/webhook-endpoints/{endpoint_id}/deliveries/{delivery_id}/resend` (`resendWebhookDelivery`)
         """
