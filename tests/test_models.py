@@ -7,7 +7,7 @@ missing, extra or mistyped field in the spec or the generator fails here.
 from __future__ import annotations
 
 import json
-from typing import Any, get_args
+from typing import Any, cast, get_args
 
 import pytest
 from pydantic import ConfigDict, TypeAdapter, ValidationError
@@ -59,6 +59,9 @@ PAYLOADS: dict[types.EntityType, Any] = {
     "roster": types.RosterEntry,
     "depth_chart": types.DepthChart,
 }
+# The API publishes this one next. Move it into PAYLOADS once EntityType has it.
+if "team_availability" in get_args(types.EntityType):
+    PAYLOADS[cast(Any, "team_availability")] = vars(types)["TeamAvailability"]
 
 
 @pytest.mark.parametrize(("name", "model"), CASES, ids=[name for name, _ in CASES])
