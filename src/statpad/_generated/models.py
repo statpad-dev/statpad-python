@@ -84,7 +84,7 @@ class Standing(TypedDict):
     """
     seed: int
     """
-    The team's conference rank; not a guarantee of playoff qualification.
+    The team's conference rank. In the NFL it's the playoff-picture order, with the division leaders first. Not a guarantee of playoff qualification.
     """
     wins: int
     losses: int
@@ -174,14 +174,14 @@ class SoccerStanding(TypedDict):
     losses: int
     points: int
     """
-    League table points, including any adjustments.
+    League table points. Any deductions are already included.
     """
     goals_for: int
     goals_against: int
     goal_difference: int
     rank: int
     """
-    Position in the league table.
+    Position in the league table. Clubs can share a rank in the Premier League, Bundesliga, Champions League and Europa League, and the next rank is then skipped.
     """
     draws: int
 
@@ -205,7 +205,7 @@ class ConferenceTableEntry(TypedDict):
     """
     rank: int
     """
-    Position in the conference. Does not indicate postseason qualification.
+    Position in the conference, by conference win percentage. Not an official seed or tiebreak, and does not indicate postseason qualification.
     """
     wins: int
     """
@@ -221,7 +221,7 @@ class ConferenceTableEntry(TypedDict):
     """
     conference_wins: int
     """
-    Wins in regular conference games, so conference championship and tournament games don't count.
+    Wins in regular conference games, so conference championship and tournament games don't count. Neither does a game that the conference counts as nonconference, such as Army-Navy.
     """
     conference_losses: int
     """
