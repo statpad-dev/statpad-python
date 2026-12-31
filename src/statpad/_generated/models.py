@@ -42,6 +42,64 @@ PlayerMatch: TypeAlias = Literal["exact", "nickname", "partial", "suggestion"]
 """
 
 
+class OfferedPeriodStat(TypedDict):
+    category: str
+    stat: str
+    live: bool
+    """
+    Whether it is given during the game. One that isn't is given once the game is over and it adds up to the box score.
+    """
+
+
+class StatsPeriod(TypedDict):
+    period: int
+    period_type: Literal["regular", "overtime"]
+    state: Literal["in_progress", "ended", "final"]
+    """
+    `in_progress` until the period's end is in the plays, even with the clock at zero, `ended`
+    when it is over and the game isn't, and `final` when the game is over. None of them locks its
+    numbers.
+
+    """
+    score_check: Literal["matches", "behind", "differs", "not_available"]
+    """
+    How the points, or goals, in the plays compare with the score: the period's own once it is over, and
+    the game's so far while it is in progress. `behind` is a period in progress whose plays
+    have fewer points than the score, or in basketball than the box score, usual for a moment after a
+    basket or goal. `differs` is plays with more points than the score, whatever
+    the box score has, or a period that is over and doesn't add up to its score. `not_available` means
+    there was no score to compare with. It checks the team's total only: `matches` doesn't say that
+    each player's number is right.
+
+    """
+
+
+class PlayerPeriodLine(TypedDict):
+    period: int
+    stats: dict[str, dict[str, float]]
+    """
+    The player's stats in the period, keyed by category and then stat, as in the box score.
+    """
+
+
+class WithheldPeriodStat(TypedDict):
+    category: str
+    stat: str
+    periods: list[int]
+    """
+    The periods it is left out of. During the game that can be only some of them, and the others have
+    the stat. Once the game is over it is all of them.
+
+    """
+    reason: Literal["incomplete", "mismatch"]
+    """
+    `incomplete` when something it needs is missing: a player's name in the plays, some of the
+    team's points in a period or, once the game is over, the box score's value. `mismatch` when
+    the periods add up to a different number than the box score has, also once the game is over.
+
+    """
+
+
 LeagueAlias: TypeAlias = str
 """
 A league's public alias, such as `nfl` or `ncaaf`.
@@ -260,8 +318,10 @@ class Draft(TypedDict):
 
 Version: TypeAlias = int
 """
-Bumps on every change to the entity, deletions included. A client holding a version can
-ignore any state with a lower one.
+Normally goes up when a value of the entity changes, deletions included. Adding a field to the
+API doesn't raise it, and filling in a new field on past games usually doesn't either, so a
+later read of the same version can have more in it. A client holding a version can ignore any
+state with a lower one.
 
 """
 
@@ -792,6 +852,17 @@ class PlayerSeasonStats(TypedDict):
     stats: StatLine
 
 
+class ListedSeasonStats(PlayerSeasonStats):
+    """
+    A player's season totals, as in PlayerSeasonStats, with when they were last updated.
+    """
+
+    updated_at: str
+    """
+    When Statpad last recorded an update to this line. Finding the totals unchanged doesn't move it.
+    """
+
+
 class Leader(TypedDict):
     player_id: str
     value: float
@@ -840,6 +911,208 @@ class DepthChartEntry(TypedDict):
     player_id: str
 
 
+InjuryResolution: TypeAlias = Literal["cleared", "unlisted", "replaced", "season_ended"]
+"""
+Why an injury ended. `cleared`: after the last designation, the player played in a game or was
+listed as active, which only the `nfl` list says today. `unlisted`: the player left the injury
+list, and Statpad hasn't confirmed that they are back. In `ncaaf` and
+`ncaab`, a later report left them off or gave them no designation. It doesn't mean that they are still hurt, or that they are fit: a healthy player who
+stays on the bench has it, and so can one who is out for the season. It can change to `cleared`
+when the player plays, or is listed as active, up to 14 days after
+`resolved_at`. `resolved_at` doesn't change when it does, so ask from
+17 days back to see it. Whether a player played is read from the box scores of
+finished games, which in football list only players who recorded a stat, so an injury can stay
+`unlisted` after its player returns.
+`replaced`: the player was reported with another injury, which is a separate entry.
+`season_ended`: the season ended with the injury still listed. Only `mls` and `nwsl` use it, because their reports are about coming matches; other leagues keep listing
+injuries after their seasons.
+
+"""
+
+
+AvailabilityStatus: TypeAlias = Literal[
+    "no_designation",
+    "available",
+    "probable",
+    "questionable",
+    "doubtful",
+    "game_time_decision",
+    "out",
+    "out_first_half",
+    "exempt",
+    "unknown",
+]
+"""
+A player's standing in an availability report.
+
+- `no_designation`: the report doesn't give the player a designation. Most of these players
+  can play, but it isn't a statement that this one can: a player who is out for the season can
+  have it, once their team stops listing them.
+- `available`: the team said that the player can play. No report has this value today, because
+  the reports Statpad reads don't tell such a player from one the team didn't mention. Both
+  are `no_designation`.
+- `probable`, `questionable`, `doubtful` and `out`: the team's designation.
+- `game_time_decision`: settled only at the game.
+- `out_first_half`: out for the first half only.
+- `exempt`: the team doesn't have to report on the player, so it says nothing about them.
+- `unknown`: a standing Statpad doesn't recognize. Treat a value you don't know as this.
+
+"""
+
+
+AvailabilityState: TypeAlias = Literal["reported", "not_reported", "not_covered", "unknown"]
+"""
+What Statpad can say about a team's report for a game.
+
+- `reported`: Statpad holds the team's report.
+- `not_reported`: the team's conference reports on this game and Statpad reads its reports,
+  but the team's isn't there. It stays this way after the game if none ever came. A game
+  moved by more than 12 hours goes back to this until its teams report again, and the old
+  reports stay in its list of reports.
+- `not_covered`: Statpad reads no reports for this team and game. There may be a public one that
+  Statpad doesn't read.
+- `unknown`: there may be a report that Statpad couldn't read or match, Statpad doesn't know
+  yet that it can get the conference's reports this season, or the game is from before
+  Statpad kept them.
+
+"""
+
+
+LineupState: TypeAlias = Literal["pending", "unavailable", "projected", "confirmed"]
+"""
+- `pending`: the team's lineup isn't known yet and can still come, so check again later.
+- `unavailable`: there is no lineup to wait for: the game was called off, none came within 12
+  hours of the start, or the league's lineups aren't available yet. In a league whose lineups are
+  available, a postponed game's entries go back to `pending` once it has a new date.
+- `projected`: the players expected to start, before the game. They can change until it starts.
+- `confirmed`: the starters. Those announced before the game can still change until it starts,
+  such as when a player is hurt in the warm-up. The NHL's are known only once the game is under
+  way, and college football's only after it ends. In football they are the 11 players who started
+  on offense and the 11 on defense, and in hockey the goalie and the five skaters on the ice for
+  the opening faceoff.
+
+"""
+
+
+LineupUnit: TypeAlias = Literal["offense", "defense"]
+"""
+The side of the ball a football player starts on.
+"""
+
+
+class LineupPlayer(TypedDict):
+    player_id: str
+    unit: LineupUnit | None
+    """
+    In football, whether the player starts on offense or defense, 11 on each in a full lineup.
+    Null for a whole team when its players' positions don't settle it, and in other sports.
+
+    """
+    position: str | None
+    """
+    As on the game roster. In baseball it is the player's usual position, which may not be where they start.
+    """
+    jersey: str | None
+
+
+class TeamLineup(TypedDict):
+    """
+    One team's starting lineup for one game. At most one of its two lists has players.
+    """
+
+    game_id: str
+    team_id: str
+    state: LineupState
+    as_of: str | None
+    """
+    Before the game starts, when Statpad last read the team's lineup. Null once it has started, and
+    when `state` is `pending` or `unavailable`.
+
+    """
+    projected_starters: list[LineupPlayer]
+    """
+    The players expected to start when `state` is `projected`, and empty otherwise. It can have
+    fewer players than a full lineup.
+
+    """
+    starters: list[LineupPlayer]
+    """
+    The starters when `state` is `confirmed`, and empty otherwise.
+    """
+
+
+AvailabilityLists: TypeAlias = Literal["all_players"]
+
+
+class AvailabilityListing(TypedDict):
+    """
+    One player on an availability report.
+    """
+
+    player_id: str | None
+    """
+    Null when Statpad couldn't match the name to a player.
+    """
+    name: str
+    """
+    The name as published.
+    """
+    jersey: str | None
+    position: str | None
+    status: AvailabilityStatus
+    previous_status: AvailabilityStatus | None
+    """
+    The player's status in the team's previous report, whichever game that was for. Null when
+    it didn't list them or Statpad holds no earlier report.
+
+    """
+
+
+class AvailabilityDropped(TypedDict):
+    player_id: str | None
+    name: str
+    last_status: AvailabilityStatus
+
+
+class PlayerAvailability(TypedDict):
+    """
+    A player's status on their team's reports for a game, for as long as it stayed the same. The
+    times are null when the reports have none printed.
+
+    """
+
+    game_id: str
+    team_id: str
+    status: AvailabilityStatus
+    first_published_at: str | None
+    """
+    The time printed on the first report with this status.
+    """
+    last_published_at: str | None
+    """
+    The time printed on the last report with this status.
+    """
+    recorded_at: str
+    """
+    When Statpad recorded the first of them.
+    """
+
+
+class AvailabilityConference(TypedDict):
+    name: str
+    games: Literal["member_games", "all_games"]
+    """
+    `member_games`: games between two of its teams, conference tournament included.
+    `all_games`: every game its teams play, bowls included. The other team is covered only if
+    its own conference reports on the game.
+
+    """
+    since: str | None
+    """
+    When Statpad began keeping its reports, or null if it hasn't yet. It isn't a cutoff by game date: a report still published then can be for an earlier game.
+    """
+
+
 InjurySide: TypeAlias = Literal["left", "right", "both"]
 
 
@@ -865,19 +1138,49 @@ class Transaction(TypedDict):
     id: str
     league: LeagueAlias
     player_id: str | None
+    """
+    The player, or null when Statpad couldn't match the move to exactly one. It is always set on
+    a transfer portal move.
+
+    """
     from_team_id: str | None
+    """
+    The team that made the move, or the one a player left. In `ncaaf`, the school a player is
+    leaving, and null when he is staying or Statpad doesn't have the school as a team.
+
+    """
     to_team_id: str | None
+    """
+    The team that made the move, or the one a player joined. In `ncaaf`, the school he picked, or
+    the one he is staying at after `portal_withdrawn`. It is null for `portal_entered`, and when
+    Statpad doesn't have the school as a team.
+
+    """
     type: str
+    """
+    The kind of move. New values can appear, so treat one you don't know as `other`. In `ncaaf`:
+    `portal_entered` is a player in the transfer portal or who has said he will enter it,
+    `portal_committed` one who picked a new school, which doesn't mean he has signed or enrolled, and
+    `portal_withdrawn` one who took his name out and is staying.
+
+    """
     description: str
     effective_on: str
+    """
+    The day of the move. In `ncaaf`, the day it was listed, often later than the public news.
+    """
     announced_at: str
+    """
+    When the move was announced. In `ncaaf`, and when `derived` is `true`, when Statpad stored it.
+
+    """
     derived: NotRequired[bool]
     """
     `true` when Statpad derived the move from the team rosters it keeps, because no announced
     transactions are available for the league: in `epl`, `laliga`, `bundesliga`, `seriea`,
     `ligue1`, `ligamx`, `mls` and `nwsl`, with `type` `roster_joined`, `roster_left` or
     `roster_moved` and Statpad's own `description`. It says what the rosters show, not what a
-    club announced. `false` for an announced transaction. Changes journaled before
+    club announced. `false` for an announced transaction and a transfer portal move. Changes journaled before
     2026-12-19 leave it out; they are all announced transactions.
 
     """
@@ -1247,8 +1550,41 @@ class BoxScore(TypedDict):
     """
 
 
+class PlayerPeriodStats(TypedDict):
+    player_id: str
+    team_id: str
+    participation: Literal["played", "did_not_play", "unknown"]
+    """
+    Whether the player was in the game at all, not in each period. `unknown` when nothing says
+    either way, such as for a player who has yet to come off the bench, or a basketball player whom
+    no play, such as a substitution, shows on the court in a finished game, whatever his box score
+    line has, unless its plays name nobody. Only a player who `played` has periods.
+
+    """
+    periods: list[PlayerPeriodLine]
+    withheld: list[WithheldPeriodStat]
+    """
+    The offered stats left out for this player.
+    """
+
+
 class PlayerSeasonStatsList(TypedDict):
     data: list[PlayerSeasonStats]
+    next_cursor: NextCursor
+
+
+class SeasonStatsList(TypedDict):
+    data: list[ListedSeasonStats]
+    players: list[PlayerListing]
+    """
+    Each player with a line on the page, once. One added recently can be missing.
+
+    """
+    next_cursor: NextCursor
+
+
+class PlayerAvailabilityList(TypedDict):
+    data: list[PlayerAvailability]
     next_cursor: NextCursor
 
 
@@ -1457,6 +1793,13 @@ class Player(TypedDict):
     bats: Hand | None
     throws: Hand | None
     primary_position: str | None
+    """
+    The player's main position, or null when Statpad has none. In soccer it comes from their club's
+    roster: `G`, `D`, `M` or `F`. An older player whose club's roster has never given one can still
+    have a match code, such as `RB`. Where a player lined up in a match is the `position` on that
+    game's roster.
+
+    """
     college: str | None
     rookie_year: int | None
     draft: Draft | None
@@ -1597,14 +1940,19 @@ class BaseballAtBat(TypedDict):
 
 class FootballPlay(TypedDict):
     """
-    A football play. `air_yards` is set on completed NFL passes only. `play_action`, `screen_pass` and
-    `run_pass_option` are always null. Participant roles are passer, rusher, receiver, tackler, assist_tackler
-    (each player sharing a tackle), sacker, pass_defender (who broke up a pass), kicker, punter, returner, holder,
-    snapper, scorer (who scored the play's points, such as a touchdown or field goal), pat_scorer (who scored the
-    try after a touchdown, such as the extra-point kicker, listed only when the try scored), pat_passer and
-    pat_rusher (who threw or ran a two-point try, made or not), fumbler, fumble_forcer, recoverer (who recovered a
-    fumble), penalized (the penalized player) and player for any other part in the play. A player can have several
-    roles on one play. A player missing from the game's box score is left out of `participants`.
+    A football play. `air_yards` is set on completed passes only. `pass_result`, `pass_depth`, `pass_direction`,
+    `rush_direction`, `rush_gap` and `snap_alignment` hold what the play text says, and all six are null on a play
+    that a penalty wiped out. During a game any of them can change or fill in on a later version of the play. A
+    version saved before December 31, 2026, or on that day, can leave the six out. `play_action`, `screen_pass` and
+    `run_pass_option` are always null.
+
+    Participant roles are passer, rusher, receiver, tackler, assist_tackler (each player sharing a tackle), sacker,
+    pass_defender (who broke up a pass or intercepted it), kicker, punter, returner, holder, snapper, scorer (who
+    scored the play's points, such as a touchdown or field goal), pat_scorer (who scored the try after a touchdown, such as the
+    extra-point kicker, listed only when the try scored), pat_passer and pat_rusher (who threw or ran a two-point
+    try, made or not), fumbler, fumble_forcer, recoverer (who recovered a fumble), penalized (the penalized player)
+    and player for any other part in the play. A player can have several roles on one play. A player missing from
+    the game's box score is left out of `participants`.
 
     """
 
@@ -1639,10 +1987,10 @@ class FootballPlay(TypedDict):
     air_yards: int | None
     """
     How far past the line of scrimmage the receiver caught the ball, negative behind it: the yards the
-    catch gained, before any penalty, minus the yards after the catch. Null on incompletions, on every
-    other play and in college football, whose feed has no yards after the catch. Also null on the few
-    completions where it can't be worked out reliably, such as one with a lateral or one that penalties
-    wiped out.
+    catch gained, before any penalty, minus the yards after the catch. In college football it comes from the
+    spot where the text says the ball was caught. Null on incompletions and on every other play. Also null on
+    the few completions where it can't be worked out reliably, such as one with a lateral or one that
+    penalties wiped out.
 
     """
     penalty_yards: int | None
@@ -1659,13 +2007,55 @@ class FootballPlay(TypedDict):
     the team without the ball, unlike the play's `team_id`. Null on a play that scored nothing.
 
     """
+    pass_result: NotRequired[str | None]
+    """
+    How a pass play ended: `complete`, `incomplete`, `intercepted` or `sacked`. A sack isn't a pass
+    attempt, so leave it out of completion rates. Intentional grounding is scored as `sacked` in college
+    football and `incomplete` in the NFL. Null when the play isn't a pass, when a penalty wiped it out,
+    when the text doesn't say, and on a spike, which box scores count as an incomplete attempt. Expect new
+    values.
+
+    """
+    pass_depth: NotRequired[str | None]
+    """
+    How far the official scorer calls the throw to have gone, `short` or `deep`. It isn't a fixed
+    distance. Null when nothing was thrown or the text doesn't say, as on college interceptions.
+
+    """
+    pass_direction: NotRequired[str | None]
+    """
+    Which side the throw went to, as the offense faces: `left`, `middle` or `right`. Null when nothing was
+    thrown or the text doesn't say, as on college interceptions.
+
+    """
+    rush_direction: NotRequired[str | None]
+    """
+    Which side a run went to, as the offense faces, quarterback scrambles included: `left`, `middle` or
+    `right`. Null when the play isn't a run or the text doesn't say.
+
+    """
+    rush_gap: NotRequired[str | None]
+    """
+    The lineman a run to the left or right went by: `end`, `tackle` or `guard`. Null on runs up the middle
+    and in college football, whose text doesn't say.
+
+    """
+    snap_alignment: NotRequired[str | None]
+    """
+    How the offense lined up for the snap, where the play text says: `shotgun`. The pistol counts as
+    `shotgun`, because the text calls both that. Null means the text doesn't say or a penalty wiped out
+    the play, never under center. Expect new values.
+
+    """
 
 
 class SoccerPlay(TypedDict):
     """
     A soccer event. Positions run 0-100 from the acting team's view: x from its own goal line to the
     one it attacks, y across the pitch. A shoot-out kick has `is_shootout` set, is in period 5 and
-    never counts toward the score.
+    never counts toward the score. `review_result` and `review_decision` say what a video review decided. A
+    review can arrive before its decision, which a later version of the play may fill in. A version saved
+    before December 31, 2026, or on that day, can leave the two out.
 
     """
 
@@ -1690,13 +2080,31 @@ class SoccerPlay(TypedDict):
     Where a shot ended.
     """
     end_y: float | None
+    review_result: NotRequired[str | None]
+    """
+    Whether the referee's decision stood after a video review: `upheld` or `overturned`. Set on
+    `var_decision` plays and null on any other, a `goal_disallowed` included: the review that took the
+    goal away is usually a play of its own, so count `var_decision` plays to count the reviews listed. Checks
+    that agreed with the referee are often not listed. Expect new values.
+
+    """
+    review_decision: NotRequired[str | None]
+    """
+    What stands after a video review, whether or not the review changed it: `goal`, `no_goal`,
+    `penalty`, `no_penalty`, `card_upgraded` (to a more serious card), `card_changed` (the play doesn't
+    say how) or `no_red_card`. Null on plays other than `var_decision`, when the play doesn't say, and
+    on reviews from before Statpad kept it. No value says that a penalty was retaken. Expect new values.
+
+    """
 
 
 class BasketballPlay(TypedDict):
     """
     A basketball event. A shot is worth `points_attempted` (1 for a free throw, 2 or 3 for a field goal, 0 for
     anything else) and `is_made` says whether it went in. Court positions are in feet: x across the court
-    from 0 to 50, y along it from the basket attacked, negative behind the basket.
+    from 0 to 50, y along it from the basket attacked, negative behind the basket. `foul_type`,
+    `turnover_type` and `review_result` hold what the play text says, and any of them can fill in or change on a
+    later version of the play. A version saved before December 31, 2026, or on that day, can leave the three out.
 
     """
 
@@ -1730,6 +2138,31 @@ class BasketballPlay(TypedDict):
     that ended before the field was added: use `clock_seconds` there.
 
     """
+    foul_type: NotRequired[str | None]
+    """
+    The kind of foul: `shooting`, `personal`, `loose_ball`, `offensive`, `charge`, `take`,
+    `transition_take`, `away_from_play`, `clear_path`, `double_personal`, `flagrant_1` or
+    `flagrant_2`. Null on other plays, when the play doesn't say, and always in college basketball.
+    Expect new values.
+
+    """
+    turnover_type: NotRequired[str | None]
+    """
+    How the ball was lost: `bad_pass`, `lost_ball`, `offensive_foul`, `traveling`, `shot_clock`,
+    `out_of_bounds` (a player stepping out), `backcourt`, `three_seconds`, `five_seconds`,
+    `eight_seconds`, `double_dribble`, `offensive_goaltending`, `lane_violation` or `other`. A pass or
+    ball lost out of bounds is `bad_pass` or `lost_ball`. College basketball doesn't tell those two apart
+    and has `bad_pass_or_lost_ball` for both. Null on other plays and when the play doesn't say. Expect
+    new values.
+
+    """
+    review_result: NotRequired[str | None]
+    """
+    Whether a reviewed call stood: `upheld` or `overturned`, on coach's challenges and the referees' own
+    reviews alike; no field says which it was. Null on other plays, and on a review that
+    gives no result, such as the notice of a challenge before the play with its result. Expect new values.
+
+    """
 
 
 class HockeyPlay(TypedDict):
@@ -1740,6 +2173,9 @@ class HockeyPlay(TypedDict):
     the rink between the end boards, -100 to 100, and y across it, -43 to 43, as the provider reports them.
     Participant roles are scorer, assist, shooter, goalie (who faced a shot), blocker, faceoff_winner,
     faceoff_loser, hitter, hittee, giver, taker, fouler (the penalized player) and fouled (who drew it).
+    `penalty_infraction`, `stoppage_reason`, `miss_type` and `primary_assist_id` hold what the play text says.
+    During a game any of them can change or fill in on a later version of the play. A version saved before
+    December 31, 2026, or on that day, can leave the four out.
 
     """
 
@@ -1755,6 +2191,36 @@ class HockeyPlay(TypedDict):
     penalty_severity: HockeyPenaltySeverity | None
     rink_x: int | None
     rink_y: int | None
+    penalty_infraction: NotRequired[str | None]
+    """
+    What the penalty was for, such as `tripping`, `roughing`, `hooking`, `interference`, `holding`,
+    `slashing`, `fighting`, `high_sticking`, `cross_checking`, `puck_over_glass` or `too_many_men`.
+    Null on other plays, and when the play gives only a severity, such as a misconduct, which
+    `penalty_severity` has. Expect new values.
+
+    """
+    stoppage_reason: NotRequired[str | None]
+    """
+    Why play stopped: `goalie_freeze`, `icing`, `offside`, `puck_out_of_play`, `puck_frozen`,
+    `hand_pass`, `high_stick`, `net_dislodged`, `tv_timeout`, `home_timeout`, `away_timeout`,
+    `video_review`, `challenge`, `injury`, `official` or `other`. `goalie_freeze` is the goalie
+    holding the puck and `puck_frozen` a skater. Null on other plays and when the play doesn't say.
+    Expect new values.
+
+    """
+    miss_type: NotRequired[str | None]
+    """
+    Where a missed shot went: `wide_left`, `wide_right`, `high`, `high_wide_left`, `high_wide_right`,
+    `left_post`, `right_post`, `crossbar`, `short` or `failed_bank`. Null on other plays and when the
+    play doesn't say. Expect new values.
+
+    """
+    primary_assist_id: NotRequired[str | None]
+    """
+    The player with the primary assist on a goal, one of the `assist` entries in `participants`, whose own
+    order says nothing. Null on a goal without an assist, on other plays, and when it isn't known.
+
+    """
 
 
 class BaseballPitch(TypedDict):
@@ -1818,11 +2284,122 @@ class Injury(TypedDict):
     estimated_return: str | None
     status: InjuryStatus | None
     """
-    Game designation from the latest report.
+    The player's status in the latest report. In `ncaaf` and `ncaab` a report is about one
+    game. In every other league it isn't tied to a particular game.
+
     """
     practice_status: PracticeStatus | None
     reported_at: str | None
     comment: str | None
+    game_id: NotRequired[str | None]
+    """
+    The game the latest designation is for. Null when it isn't tied to one, which is every
+    injury outside `ncaaf` and `ncaab`. It doesn't mean Statpad holds the team's report for
+    that game: injuries go back further than reports do. The game's availability says
+    whether there is one. `injury` changes on the stream don't have it.
+
+    """
+    resolution: NotRequired[InjuryResolution | None]
+    """
+    Why the injury ended. Null while it is open, and on one that Statpad recorded as ended before
+    it began to keep reasons, in late December 2026. `injury` changes on the stream don't have it.
+
+    """
+    resolved_at: NotRequired[str | None]
+    """
+    When Statpad recorded that the injury ended. Null while it is open, and for one that ended
+    before Statpad kept the time, which has only `resolved_on`. `injury` changes on the stream don't have it.
+
+    """
+
+
+class InjuryDesignation(TypedDict):
+    """
+    What an injury's reports said for a while: an unbroken run of reports with the same status,
+    practice status and game, which many leagues' reports repeat under new times.
+
+    """
+
+    status: InjuryStatus | None
+    practice_status: PracticeStatus | None
+    game_id: str | None
+    """
+    The game the designation is for, or null when it isn't tied to one.
+    """
+    first_reported_at: str
+    """
+    The time of the run's first report.
+    """
+    last_reported_at: str
+    """
+    The time of the run's last report.
+    """
+
+
+class AvailabilityReport(TypedDict):
+    """
+    One version of a team's availability report for a game.
+    """
+
+    id: str
+    game_id: str
+    team_id: str
+    revision: int
+    """
+    Counts the versions Statpad holds of this team's report for this game. The first one may
+    not be the first the team published.
+
+    """
+    label: str | None
+    """
+    The report's own name, or null when it has none.
+    """
+    published_at: str | None
+    """
+    The time printed on the report, or null when it has none.
+    """
+    recorded_at: str
+    """
+    When Statpad recorded this version.
+    """
+    lists: AvailabilityLists | None
+    """
+    `all_players` when `players` is a full list, with a row for every player on the team who has
+    played this season. It describes Statpad's list, not the public report: a row isn't proof that
+    the public report shows the player, or that the team gave them a status. Null when Statpad
+    doesn't know that the list is full, so it may have only the players who might miss the game.
+
+    """
+    counts: dict[str, int]
+    """
+    The number of players listed with each status, leaving out statuses nobody has.
+    """
+    players: list[AvailabilityListing]
+    dropped: list[AvailabilityDropped]
+    """
+    Players who had a designation in the team's previous report and have no matching row in this
+    one. A player who still has a matching row, now with `no_designation`, isn't here: compare their
+    `status` with `previous_status`. The report doesn't say why, so it may or may not mean they
+    can play.
+
+    """
+
+
+class AvailabilityCoverage(TypedDict):
+    league: LeagueAlias
+    level: Literal["game", "injuries_only", "none"]
+    """
+    `game`: game reports, for some of the league's games. `injuries_only`: `GET /v1/{league}/injuries`,
+    and no game reports. `none`: neither.
+
+    """
+    conferences: list[AvailabilityConference]
+    """
+    Who Statpad reads reports from this season. Empty unless `level` is `game`. A conference
+    that starts reporting partway through a season can be missing at first, while its teams'
+    entries are already `reported`.
+
+    """
 
 
 class LeagueList(TypedDict):
@@ -1868,6 +2445,37 @@ class PlayerDetail(TypedDict):
     player: Player
 
 
+class GamePeriodStats(TypedDict):
+    game_id: str
+    reconciled: bool | None
+    """
+    Whether every offered stat of every player who `played` adds up to the box score, and none of an
+    `unknown` player's there is missing from the plays. Null until the game is over. It says that two sets of numbers agree, not that either is
+    right, complete, official or won't change: a shot missing from both still adds up.
+
+    """
+    offered: list[OfferedPeriodStat]
+    """
+    The stats this league has by period.
+    """
+    periods: list[StatsPeriod]
+    """
+    The periods that have begun. Empty before the game starts, and for one postponed before it
+    did: the game's own `status`, which isn't in this response, says which.
+
+    """
+    players: list[PlayerPeriodStats]
+    """
+    Everyone on the game's roster, in its box score or in one of its plays. That can leave out
+    someone who played, such as a lineman with no stats who isn't on the roster.
+
+    """
+    seq: Seq
+    """
+    The position in the game's stream this response reflects.
+    """
+
+
 class GameRosterList(TypedDict):
     data: list[GameRosterEntry]
     players: list[Player]
@@ -1898,6 +2506,20 @@ class InjuryList(TypedDict):
     data: list[Injury]
     players: list[Player]
     next_cursor: NextCursor
+
+
+class TeamLineupList(TypedDict):
+    data: list[TeamLineup]
+    players: list[Player]
+
+
+class AvailabilityReportList(TypedDict):
+    data: list[AvailabilityReport]
+    players: list[Player]
+
+
+class InjuryDesignationList(TypedDict):
+    data: list[InjuryDesignation]
 
 
 class TransactionList(TypedDict):
@@ -2105,6 +2727,21 @@ class BaseballPlay(TypedDict):
     pitch: BaseballPitch | None
 
 
+class TeamAvailability(TypedDict):
+    """
+    One team's availability report for one game, or why there isn't one.
+    """
+
+    game_id: str
+    team_id: str
+    league: LeagueAlias
+    state: AvailabilityState
+    report: AvailabilityReport | None
+    """
+    The team's current report. Null unless `state` is `reported`.
+    """
+
+
 class GameList(TypedDict):
     data: list[Game]
     teams: list[Team]
@@ -2143,6 +2780,17 @@ class PlayGroupList(TypedDict):
     """
     The position in the game's stream this page reflects. When paging, resume the stream from the first page's seq.
     """
+
+
+class TeamAvailabilityList(TypedDict):
+    data: list[TeamAvailability]
+    players: list[Player]
+
+
+class TeamAvailabilityPage(TypedDict):
+    data: list[TeamAvailability]
+    players: list[Player]
+    next_cursor: NextCursor
 
 
 class Play(TypedDict):
