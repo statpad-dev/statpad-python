@@ -3,7 +3,7 @@
 [![CI](https://github.com/statpad-dev/statpad-python/actions/workflows/ci.yml/badge.svg)](https://github.com/statpad-dev/statpad-python/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-The Python client for [Statpad](https://statpad.dev), a live sports data API. It covers schedules, live game state, play-by-play, box scores, rosters, injuries, transactions and season leaders.
+The Python client for [Statpad](https://statpad.dev), a live sports data API. It covers schedules, live game state, play-by-play, box scores, starting lineups, rosters, injuries, college availability reports, transactions and season stats.
 
 ## Install
 
@@ -63,12 +63,12 @@ Each method returns an `APIResponse`. Its `data` is the parsed body and its `res
 | Attribute | Methods |
 | --- | --- |
 | `leagues` | `list_leagues`, `get_standings` |
-| `games` | `list_games`, `get_game`, `list_game_roster`, `list_weeks` |
+| `games` | `list_games`, `get_game`, `list_game_roster`, `get_game_lineups`, `get_game_availability`, `list_game_availability_reports`, `list_weeks` |
 | `play_by_play` | `list_plays`, `list_play_groups` |
-| `statistics` | `get_box_score`, `list_player_stats`, `list_leaders` |
+| `statistics` | `get_box_score`, `get_player_period_stats`, `list_player_stats`, `list_season_stats`, `list_leaders` |
 | `teams` | `list_teams`, `get_team`, `get_team_roster`, `get_depth_chart` |
 | `players` | `list_players`, `get_player`, `list_player_stats` |
-| `league_news` | `list_injuries`, `list_transactions` |
+| `league_news` | `list_injuries`, `list_injury_reports`, `list_availability`, `get_availability_coverage`, `list_player_availability`, `list_transactions` |
 | `changes` | `list_game_changes`, `list_changed_entities` |
 | `webhooks` | `list_webhook_endpoints`, `create_webhook_endpoint`, `get_webhook_endpoint`, `update_webhook_endpoint`, `delete_webhook_endpoint`, `rotate_webhook_endpoint_secret`, `send_webhook_test_event`, `list_webhook_deliveries`, `get_webhook_delivery`, `resend_webhook_delivery` |
 
@@ -216,7 +216,7 @@ Use `with Statpad()` or call `close()`, or `async with AsyncStatpad()` or `await
 
 ## Versioning
 
-The package follows [semantic versioning](https://semver.org). Until 1.0, a minor release can include breaking changes, so pin a minor version, such as `statpad~=0.4.0`.
+The package follows [semantic versioning](https://semver.org). Until 1.0, a minor release can include breaking changes, so pin a minor version, such as `statpad~=0.5.0`.
 
 ## Support
 
