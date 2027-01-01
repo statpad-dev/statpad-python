@@ -7,27 +7,36 @@ from typing import TYPE_CHECKING, Any, Literal, overload
 
 from .._response import APIResponse
 from .models import (
+    AvailabilityCoverage,
+    AvailabilityReportList,
     BoxScore,
     ChangedEntityList,
     ChangeList,
     DepthChartResponse,
     GameDetail,
     GameList,
+    GamePeriodStats,
     GameRosterList,
+    InjuryDesignationList,
     InjuryList,
     LeaderList,
     LeagueAlias,
     LeagueList,
+    PlayerAvailabilityList,
     PlayerDetail,
     PlayerList,
     PlayerSeasonStatsList,
     PlayGroupList,
     PlayList,
     RosterList,
+    SeasonStatsList,
     SeasonType,
     Seq,
     Standings,
+    TeamAvailabilityList,
+    TeamAvailabilityPage,
     TeamDetail,
+    TeamLineupList,
     TeamList,
     TransactionList,
     WebhookDelivery,
@@ -366,6 +375,113 @@ class Games:
             if_none_match=if_none_match,
         )
 
+    @overload
+    def get_game_lineups(
+        self, league: LeagueAlias, game_id: str, *, if_none_match: None = None
+    ) -> APIResponse[TeamLineupList]: ...
+    @overload
+    def get_game_lineups(
+        self, league: LeagueAlias, game_id: str, *, if_none_match: str | None
+    ) -> APIResponse[TeamLineupList | None]: ...
+    def get_game_lineups(
+        self, league: LeagueAlias, game_id: str, *, if_none_match: str | None = None
+    ) -> APIResponse[Any]:
+        """Get a game's starting lineups
+
+        Each team's starting lineup for the game, the away team first. `state` says whether it is
+        confirmed or projected, or, without one, whether it can still come. Every game has both entries,
+        whatever the league. The NFL's lineups aren't available yet, so its games are always `unavailable`.
+
+        Args:
+            league: The league's alias.
+            game_id: The game's `id` from `GET /v1/{league}/games`. It works only in the game's own league.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/games/{game_id}/lineups` (`getGameLineups`)
+        """
+        return self._client.get(
+            "/v1/{league}/games/{game_id}/lineups",
+            path_params={"league": league, "game_id": game_id},
+            if_none_match=if_none_match,
+        )
+
+    @overload
+    def get_game_availability(
+        self, league: LeagueAlias, game_id: str, *, if_none_match: None = None
+    ) -> APIResponse[TeamAvailabilityList]: ...
+    @overload
+    def get_game_availability(
+        self, league: LeagueAlias, game_id: str, *, if_none_match: str | None
+    ) -> APIResponse[TeamAvailabilityList | None]: ...
+    def get_game_availability(
+        self, league: LeagueAlias, game_id: str, *, if_none_match: str | None = None
+    ) -> APIResponse[Any]:
+        """Get a game's availability reports
+
+        Each team's current availability report for the game, the away team first, with every player it
+        lists. `state` says why a team has none. Every game has both entries, whatever the league.
+
+        Args:
+            league: The league's alias.
+            game_id: The game's `id` from `GET /v1/{league}/games`. It works only in the game's own league.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/games/{game_id}/availability` (`getGameAvailability`)
+        """
+        return self._client.get(
+            "/v1/{league}/games/{game_id}/availability",
+            path_params={"league": league, "game_id": game_id},
+            if_none_match=if_none_match,
+        )
+
+    @overload
+    def list_game_availability_reports(
+        self,
+        league: LeagueAlias,
+        game_id: str,
+        *,
+        team_id: str | None = None,
+        if_none_match: None = None,
+    ) -> APIResponse[AvailabilityReportList]: ...
+    @overload
+    def list_game_availability_reports(
+        self,
+        league: LeagueAlias,
+        game_id: str,
+        *,
+        team_id: str | None = None,
+        if_none_match: str | None,
+    ) -> APIResponse[AvailabilityReportList | None]: ...
+    def list_game_availability_reports(
+        self,
+        league: LeagueAlias,
+        game_id: str,
+        *,
+        team_id: str | None = None,
+        if_none_match: str | None = None,
+    ) -> APIResponse[Any]:
+        """List the versions of a game's availability reports
+
+        The versions Statpad holds of the teams' reports for the game, oldest first.
+
+        Args:
+            league: The league's alias.
+            game_id: The game's `id` from `GET /v1/{league}/games`. It works only in the game's own league.
+            team_id: Only this team's reports. The list is empty for an id that isn't one of the teams.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/games/{game_id}/availability/reports` (`listGameAvailabilityReports`)
+        """
+        return self._client.get(
+            "/v1/{league}/games/{game_id}/availability/reports",
+            path_params={"league": league, "game_id": game_id},
+            query={"team_id": team_id},
+            if_none_match=if_none_match,
+        )
+
 
 class PlayByPlay:
     """Plays and the drives or at-bats that group them."""
@@ -507,6 +623,59 @@ class Statistics:
             if_none_match=if_none_match,
         )
 
+    @overload
+    def get_player_period_stats(
+        self, league: LeagueAlias, game_id: str, *, if_none_match: None = None
+    ) -> APIResponse[GamePeriodStats]: ...
+    @overload
+    def get_player_period_stats(
+        self, league: LeagueAlias, game_id: str, *, if_none_match: str | None
+    ) -> APIResponse[GamePeriodStats | None]: ...
+    def get_player_period_stats(
+        self, league: LeagueAlias, game_id: str, *, if_none_match: str | None = None
+    ) -> APIResponse[Any]:
+        """Get a game's player stats by period
+
+        Each player's stats in each period of a game, added up from its plays, for the NFL, NCAAB, the NHL
+        and every soccer league. Other leagues answer `404`. In every league but NCAAB the stats come once the game
+        is over: `live` in `offered` says which stats are given during it.
+
+        A stat Statpad can't give is left out and never sent as zero: `offered` lists what the league
+        has, `participation` says who played, and `withheld` says what is left out for a player who
+        did and why. A player whose box score line has no place for a stat, such as saves for a
+        skater, is given neither. If a play gives him one anyway, such as a giveaway by a goalie, it is
+        withheld as `incomplete` once the game is over, because there is nothing to check it against.
+
+        A shootout isn't a period, and nothing in it counts in anyone's stats. A football sack two
+        players share is half of one for each. An own goal is in the period's score and in nobody's
+        goals.
+
+        During a game the box score can be ahead of the plays, so a player's periods can add up to less than
+        it has at the same `seq`. Any number can still change, those of a finished period and of a finished
+        game included. Read it again when the game's `seq` moves, and a finished game again later too:
+        some corrections don't move it.
+
+        In the days after a game, the NHL and college basketball sometimes correct a count, such as a shot, a
+        save or a rebound. Statpad doesn't pick up most of those yet, and nothing in the response marks a game
+        they may still change. These stats, like the box score they're checked against, can then differ
+        slightly from the league's own page.
+
+        A game that hasn't started, or was postponed before it did, is a 200 with no periods.
+
+        Args:
+            league: The league's alias.
+            game_id: The game's `id` from `GET /v1/{league}/games`. It works only in the game's own league.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/games/{game_id}/boxscore/periods` (`getPlayerPeriodStats`)
+        """
+        return self._client.get(
+            "/v1/{league}/games/{game_id}/boxscore/periods",
+            path_params={"league": league, "game_id": game_id},
+            if_none_match=if_none_match,
+        )
+
     def list_player_stats(
         self,
         league: LeagueAlias,
@@ -592,6 +761,107 @@ class Statistics:
                 "cursor": cursor,
                 "limit": limit,
             },
+        )
+
+    @overload
+    def list_season_stats(
+        self,
+        league: LeagueAlias,
+        year: int,
+        season_type: SeasonType,
+        *,
+        category: str | None = None,
+        team_id: str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: None = None,
+    ) -> APIResponse[SeasonStatsList]: ...
+    @overload
+    def list_season_stats(
+        self,
+        league: LeagueAlias,
+        year: int,
+        season_type: SeasonType,
+        *,
+        category: str | None = None,
+        team_id: str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: str | None,
+    ) -> APIResponse[SeasonStatsList | None]: ...
+    def list_season_stats(
+        self,
+        league: LeagueAlias,
+        year: int,
+        season_type: SeasonType,
+        *,
+        category: str | None = None,
+        team_id: str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: str | None = None,
+    ) -> APIResponse[Any]:
+        """List every player's season stats
+
+        Every player's totals in one season, a line for each category they have a stat in, as
+        `/players/{player_id}/stats` lists one player's. Lines are ordered by player id, then category,
+        so a player's are next to each other, though a page can end between them.
+
+        **What a line covers.** A line is the player's total for the whole season across every team
+        they had, so a traded player has one line a category, not one a team, and `team_id` is null
+        on every line. The player's `team_id` in `players` is the team they are on today: adding up
+        lines by it credits that team with what its players did elsewhere. `games` is usually every game
+        the player appeared in, not only those they had a stat of that category in: a punter who
+        threw one pass in 15 games has a `passing` line with 15 `games`. In baseball, `batting`,
+        `pitching` and `fielding` lines each count their own games. This list can lag
+        `/players/{player_id}/stats` for a while, so the two can differ after a player's totals
+        change.
+
+        **Who has a line.** Everyone with a stat in the category this season, however little they
+        played. In soccer that includes players who have only been on the bench, with 0 `games`, except
+        in the NWSL, where only players who appeared have a line. In men's college basketball it
+        includes players from outside Division I, whose lines may cover only their games against
+        Division I teams.
+
+        **How current a line is.** `updated_at` is when Statpad last recorded an update to the line; a
+        rare correction can leave it alone. If it is later than the `ended_at` of the player's latest
+        game, the line usually counts that game, but not always: when the source is behind, a line can
+        change after that game only to add the one before it, or to correct an earlier stat. When one
+        game matters, compare `games` with how many the player has played, that one included.
+
+        **404 or an empty list.** 404 means Statpad doesn't hold that season. An empty list means the
+        season exists but has no totals yet, or no player on that `team_id` has a line. With a
+        `category`, it can also mean that nobody has a line in it yet. A `category` the league doesn't
+        have returns 400, and `detail` names the ones it has. Categories are lowercase.
+
+        **Fetching only what changed.** Keep each page's body and its `ETag` under the exact URL you
+        asked for, and send the `ETag` back as `If-None-Match`. A 304 has no body and means your copy
+        of that page is still right. Each page has its own `ETag`. Compression can turn `"abc"` into
+        `W/"abc"`: send back whichever you got. Responses are `Cache-Control: private, no-store`, so
+        an HTTP cache won't keep them for you.
+
+        College football totals cover the whole season, bowls and playoff included, so ask for `REG`.
+        `PST` has no totals there.
+
+        Args:
+            league: The league's alias.
+            year: The year the season starts, so the 2026-27 NBA season is 2026.
+            category: Only lines of this category, such as `passing`. One the league doesn't have returns 400.
+                [Coverage by league](https://statpad.dev/docs/coverage#stat-keys) lists them.
+            team_id: Only players on this team's roster today, with their totals for the whole season, for
+                earlier teams too.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
+            limit: Page size.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/seasons/{year}/{season_type}/player-stats` (`listSeasonStats`)
+        """
+        return self._client.get(
+            "/v1/{league}/seasons/{year}/{season_type}/player-stats",
+            path_params={"league": league, "year": year, "season_type": season_type},
+            query={"category": category, "team_id": team_id, "cursor": cursor, "limit": limit},
+            if_none_match=if_none_match,
         )
 
 
@@ -789,8 +1059,9 @@ class Players:
     ) -> APIResponse[Any]:
         """List players or search them by name
 
-        Every player the league's game rosters, team rosters, depth charts, injury reports or season
-        stats hold, or with `search` only those whose name matches.
+        Every player the league's game rosters, team rosters, depth charts, injury reports, season
+        stats or transactions hold, or with `search` only those whose name matches. A player only a
+        transaction names has no team.
 
         Team rosters are kept all year, so MLB and the WNBA list the players on their clubs' rosters
         now, while their games and season stats start with their 2027 seasons. When a league's
@@ -902,6 +1173,9 @@ class LeagueNews:
         league: LeagueAlias,
         *,
         team_id: str | None = None,
+        state: Literal["open", "resolved", "all"] | None = None,
+        player_id: str | None = None,
+        since: str | datetime.datetime | None = None,
         cursor: str | None = None,
         limit: int | None = None,
         if_none_match: None = None,
@@ -912,6 +1186,9 @@ class LeagueNews:
         league: LeagueAlias,
         *,
         team_id: str | None = None,
+        state: Literal["open", "resolved", "all"] | None = None,
+        player_id: str | None = None,
+        since: str | datetime.datetime | None = None,
         cursor: str | None = None,
         limit: int | None = None,
         if_none_match: str | None,
@@ -921,17 +1198,27 @@ class LeagueNews:
         league: LeagueAlias,
         *,
         team_id: str | None = None,
+        state: Literal["open", "resolved", "all"] | None = None,
+        player_id: str | None = None,
+        since: str | datetime.datetime | None = None,
         cursor: str | None = None,
         limit: int | None = None,
         if_none_match: str | None = None,
     ) -> APIResponse[Any]:
-        """List current injuries
+        """List injuries
 
-        Open injuries, each with its latest report. The NFL, NHL, MLB, NBA, WNBA, MLS and NWSL have injury reports, and NCAAF and NCAAB list the players on teams' game availability reports. Other leagues return an empty list.
+        Open injuries, or with `state` those that have ended too, each with its latest report. The NFL, NHL, MLB, NBA, WNBA, MLS and NWSL have injury reports, and NCAAF and NCAAB list the players on teams' game availability reports. Other leagues return an empty list.
 
         Args:
             league: The league's alias.
             team_id: Only this team's injuries.
+            state: `open` lists the current injuries, `resolved` those that have ended and `all` both.
+            player_id: Only this player's injuries.
+            since: Leave out injuries that ended before this time. A date alone, such as `2026-12-23`, is
+                midnight UTC at its start. Open injuries are never left out. An
+                injury with no `resolved_at` counts as ended at the end of `resolved_on`, US Eastern time.
+                To poll for injuries that ended, ask from a few minutes before your last request, since an
+                end can appear in the list a moment after its `resolved_at`.
             cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
             if_none_match: An `ETag` from an earlier response. When it still matches,
@@ -942,7 +1229,202 @@ class LeagueNews:
         return self._client.get(
             "/v1/{league}/injuries",
             path_params={"league": league},
-            query={"team_id": team_id, "cursor": cursor, "limit": limit},
+            query={
+                "team_id": team_id,
+                "state": state,
+                "player_id": player_id,
+                "since": since,
+                "cursor": cursor,
+                "limit": limit,
+            },
+            if_none_match=if_none_match,
+        )
+
+    @overload
+    def list_injury_reports(
+        self, league: LeagueAlias, injury_id: str, *, if_none_match: None = None
+    ) -> APIResponse[InjuryDesignationList]: ...
+    @overload
+    def list_injury_reports(
+        self, league: LeagueAlias, injury_id: str, *, if_none_match: str | None
+    ) -> APIResponse[InjuryDesignationList | None]: ...
+    def list_injury_reports(
+        self, league: LeagueAlias, injury_id: str, *, if_none_match: str | None = None
+    ) -> APIResponse[Any]:
+        """List an injury's reports
+
+        What an injury's reports said over time, oldest first. Reports that repeat the one before are
+        merged into one entry with the times of the first and the last.
+
+        Args:
+            league: The league's alias.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/injuries/{injury_id}/reports` (`listInjuryReports`)
+        """
+        return self._client.get(
+            "/v1/{league}/injuries/{injury_id}/reports",
+            path_params={"league": league, "injury_id": injury_id},
+            if_none_match=if_none_match,
+        )
+
+    @overload
+    def list_availability(
+        self,
+        league: LeagueAlias,
+        *,
+        date: str | datetime.date | None = None,
+        tz: str | None = None,
+        from_: str | datetime.datetime | None = None,
+        to: str | datetime.datetime | None = None,
+        team_id: str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: None = None,
+    ) -> APIResponse[TeamAvailabilityPage]: ...
+    @overload
+    def list_availability(
+        self,
+        league: LeagueAlias,
+        *,
+        date: str | datetime.date | None = None,
+        tz: str | None = None,
+        from_: str | datetime.datetime | None = None,
+        to: str | datetime.datetime | None = None,
+        team_id: str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: str | None,
+    ) -> APIResponse[TeamAvailabilityPage | None]: ...
+    def list_availability(
+        self,
+        league: LeagueAlias,
+        *,
+        date: str | datetime.date | None = None,
+        tz: str | None = None,
+        from_: str | datetime.datetime | None = None,
+        to: str | datetime.datetime | None = None,
+        team_id: str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: str | None = None,
+    ) -> APIResponse[Any]:
+        """List availability reports by day
+
+        Each team's current availability report for the games in a day or a range, in order of start
+        time and with the away team first. Pass `date`, or both `from` and `to`.
+
+        `players` leaves out `no_designation`, `available` and `exempt` players here, and `counts`
+        includes them. Read a game's own reports for everyone. `limit` counts games, and each has two
+        entries, or one with `team_id`.
+
+        Args:
+            league: The league's alias.
+            date: A schedule day, in the time zone `tz`.
+            tz: IANA time zone that `date` is in. An unknown zone returns 400.
+            from_: Earliest start time, inclusive. Send it with `to`, at most 31 days apart.
+            to: Latest start time, exclusive.
+            team_id: Only this team's entries. The list is empty for an id that isn't one of the teams.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
+            limit: Page size, in games.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/availability` (`listAvailability`)
+        """
+        return self._client.get(
+            "/v1/{league}/availability",
+            path_params={"league": league},
+            query={
+                "date": date,
+                "tz": tz,
+                "from": from_,
+                "to": to,
+                "team_id": team_id,
+                "cursor": cursor,
+                "limit": limit,
+            },
+            if_none_match=if_none_match,
+        )
+
+    @overload
+    def get_availability_coverage(
+        self, league: LeagueAlias, *, if_none_match: None = None
+    ) -> APIResponse[AvailabilityCoverage]: ...
+    @overload
+    def get_availability_coverage(
+        self, league: LeagueAlias, *, if_none_match: str | None
+    ) -> APIResponse[AvailabilityCoverage | None]: ...
+    def get_availability_coverage(
+        self, league: LeagueAlias, *, if_none_match: str | None = None
+    ) -> APIResponse[Any]:
+        """Get which availability reports a league has
+
+        Whether Statpad reads game availability reports in the league, and from which conferences. Other
+        conferences may publish reports that Statpad doesn't read.
+
+        Args:
+            league: The league's alias.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/availability/coverage` (`getAvailabilityCoverage`)
+        """
+        return self._client.get(
+            "/v1/{league}/availability/coverage",
+            path_params={"league": league},
+            if_none_match=if_none_match,
+        )
+
+    @overload
+    def list_player_availability(
+        self,
+        league: LeagueAlias,
+        player_id: str,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: None = None,
+    ) -> APIResponse[PlayerAvailabilityList]: ...
+    @overload
+    def list_player_availability(
+        self,
+        league: LeagueAlias,
+        player_id: str,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: str | None,
+    ) -> APIResponse[PlayerAvailabilityList | None]: ...
+    def list_player_availability(
+        self,
+        league: LeagueAlias,
+        player_id: str,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: str | None = None,
+    ) -> APIResponse[Any]:
+        """List a player's availability
+
+        What a player's teams reported about them, newest first. Reports for the same game that give the
+        same status are one entry. A report that leaves the player off adds none.
+
+        Args:
+            league: The league's alias.
+            player_id: The player's `id` from `GET /v1/{league}/players`.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
+            limit: Page size.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/players/{player_id}/availability` (`listPlayerAvailability`)
+        """
+        return self._client.get(
+            "/v1/{league}/players/{player_id}/availability",
+            path_params={"league": league, "player_id": player_id},
+            query={"cursor": cursor, "limit": limit},
             if_none_match=if_none_match,
         )
 
@@ -956,11 +1438,20 @@ class LeagueNews:
     ) -> APIResponse[TransactionList]:
         """List transactions
 
-        Transactions announced at or after `since`, oldest first.
+        Transactions with an `announced_at` at or after `since`, oldest first.
+
+        In `ncaaf` these are reported transfer portal moves, with `type` `portal_entered`,
+        `portal_committed` or `portal_withdrawn`. It's a partial list, not a tracker of who is in the
+        portal now: it leaves out players Statpad can't match to one on their old school's roster, and
+        other moves are missing. A move can also disappear when Statpad finds that it was wrong or can't
+        be matched, so replace a saved list with a full read about once a day. Their `announced_at` is
+        when Statpad stored them, not when the player announced it. They are only on this endpoint: the
+        stream, the changes feeds and webhooks don't carry them.
 
         Args:
             league: The league's alias.
-            since: Earliest announcement time, inclusive.
+            since: The earliest `announced_at` to return, inclusive. In `ncaaf` that is when Statpad stored the
+                move, so the list can include moves from before this time.
             cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
 
@@ -1576,6 +2067,113 @@ class AsyncGames:
             if_none_match=if_none_match,
         )
 
+    @overload
+    async def get_game_lineups(
+        self, league: LeagueAlias, game_id: str, *, if_none_match: None = None
+    ) -> APIResponse[TeamLineupList]: ...
+    @overload
+    async def get_game_lineups(
+        self, league: LeagueAlias, game_id: str, *, if_none_match: str | None
+    ) -> APIResponse[TeamLineupList | None]: ...
+    async def get_game_lineups(
+        self, league: LeagueAlias, game_id: str, *, if_none_match: str | None = None
+    ) -> APIResponse[Any]:
+        """Get a game's starting lineups
+
+        Each team's starting lineup for the game, the away team first. `state` says whether it is
+        confirmed or projected, or, without one, whether it can still come. Every game has both entries,
+        whatever the league. The NFL's lineups aren't available yet, so its games are always `unavailable`.
+
+        Args:
+            league: The league's alias.
+            game_id: The game's `id` from `GET /v1/{league}/games`. It works only in the game's own league.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/games/{game_id}/lineups` (`getGameLineups`)
+        """
+        return await self._client.get(
+            "/v1/{league}/games/{game_id}/lineups",
+            path_params={"league": league, "game_id": game_id},
+            if_none_match=if_none_match,
+        )
+
+    @overload
+    async def get_game_availability(
+        self, league: LeagueAlias, game_id: str, *, if_none_match: None = None
+    ) -> APIResponse[TeamAvailabilityList]: ...
+    @overload
+    async def get_game_availability(
+        self, league: LeagueAlias, game_id: str, *, if_none_match: str | None
+    ) -> APIResponse[TeamAvailabilityList | None]: ...
+    async def get_game_availability(
+        self, league: LeagueAlias, game_id: str, *, if_none_match: str | None = None
+    ) -> APIResponse[Any]:
+        """Get a game's availability reports
+
+        Each team's current availability report for the game, the away team first, with every player it
+        lists. `state` says why a team has none. Every game has both entries, whatever the league.
+
+        Args:
+            league: The league's alias.
+            game_id: The game's `id` from `GET /v1/{league}/games`. It works only in the game's own league.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/games/{game_id}/availability` (`getGameAvailability`)
+        """
+        return await self._client.get(
+            "/v1/{league}/games/{game_id}/availability",
+            path_params={"league": league, "game_id": game_id},
+            if_none_match=if_none_match,
+        )
+
+    @overload
+    async def list_game_availability_reports(
+        self,
+        league: LeagueAlias,
+        game_id: str,
+        *,
+        team_id: str | None = None,
+        if_none_match: None = None,
+    ) -> APIResponse[AvailabilityReportList]: ...
+    @overload
+    async def list_game_availability_reports(
+        self,
+        league: LeagueAlias,
+        game_id: str,
+        *,
+        team_id: str | None = None,
+        if_none_match: str | None,
+    ) -> APIResponse[AvailabilityReportList | None]: ...
+    async def list_game_availability_reports(
+        self,
+        league: LeagueAlias,
+        game_id: str,
+        *,
+        team_id: str | None = None,
+        if_none_match: str | None = None,
+    ) -> APIResponse[Any]:
+        """List the versions of a game's availability reports
+
+        The versions Statpad holds of the teams' reports for the game, oldest first.
+
+        Args:
+            league: The league's alias.
+            game_id: The game's `id` from `GET /v1/{league}/games`. It works only in the game's own league.
+            team_id: Only this team's reports. The list is empty for an id that isn't one of the teams.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/games/{game_id}/availability/reports` (`listGameAvailabilityReports`)
+        """
+        return await self._client.get(
+            "/v1/{league}/games/{game_id}/availability/reports",
+            path_params={"league": league, "game_id": game_id},
+            query={"team_id": team_id},
+            if_none_match=if_none_match,
+        )
+
 
 class AsyncPlayByPlay:
     """Plays and the drives or at-bats that group them."""
@@ -1717,6 +2315,59 @@ class AsyncStatistics:
             if_none_match=if_none_match,
         )
 
+    @overload
+    async def get_player_period_stats(
+        self, league: LeagueAlias, game_id: str, *, if_none_match: None = None
+    ) -> APIResponse[GamePeriodStats]: ...
+    @overload
+    async def get_player_period_stats(
+        self, league: LeagueAlias, game_id: str, *, if_none_match: str | None
+    ) -> APIResponse[GamePeriodStats | None]: ...
+    async def get_player_period_stats(
+        self, league: LeagueAlias, game_id: str, *, if_none_match: str | None = None
+    ) -> APIResponse[Any]:
+        """Get a game's player stats by period
+
+        Each player's stats in each period of a game, added up from its plays, for the NFL, NCAAB, the NHL
+        and every soccer league. Other leagues answer `404`. In every league but NCAAB the stats come once the game
+        is over: `live` in `offered` says which stats are given during it.
+
+        A stat Statpad can't give is left out and never sent as zero: `offered` lists what the league
+        has, `participation` says who played, and `withheld` says what is left out for a player who
+        did and why. A player whose box score line has no place for a stat, such as saves for a
+        skater, is given neither. If a play gives him one anyway, such as a giveaway by a goalie, it is
+        withheld as `incomplete` once the game is over, because there is nothing to check it against.
+
+        A shootout isn't a period, and nothing in it counts in anyone's stats. A football sack two
+        players share is half of one for each. An own goal is in the period's score and in nobody's
+        goals.
+
+        During a game the box score can be ahead of the plays, so a player's periods can add up to less than
+        it has at the same `seq`. Any number can still change, those of a finished period and of a finished
+        game included. Read it again when the game's `seq` moves, and a finished game again later too:
+        some corrections don't move it.
+
+        In the days after a game, the NHL and college basketball sometimes correct a count, such as a shot, a
+        save or a rebound. Statpad doesn't pick up most of those yet, and nothing in the response marks a game
+        they may still change. These stats, like the box score they're checked against, can then differ
+        slightly from the league's own page.
+
+        A game that hasn't started, or was postponed before it did, is a 200 with no periods.
+
+        Args:
+            league: The league's alias.
+            game_id: The game's `id` from `GET /v1/{league}/games`. It works only in the game's own league.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/games/{game_id}/boxscore/periods` (`getPlayerPeriodStats`)
+        """
+        return await self._client.get(
+            "/v1/{league}/games/{game_id}/boxscore/periods",
+            path_params={"league": league, "game_id": game_id},
+            if_none_match=if_none_match,
+        )
+
     async def list_player_stats(
         self,
         league: LeagueAlias,
@@ -1802,6 +2453,107 @@ class AsyncStatistics:
                 "cursor": cursor,
                 "limit": limit,
             },
+        )
+
+    @overload
+    async def list_season_stats(
+        self,
+        league: LeagueAlias,
+        year: int,
+        season_type: SeasonType,
+        *,
+        category: str | None = None,
+        team_id: str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: None = None,
+    ) -> APIResponse[SeasonStatsList]: ...
+    @overload
+    async def list_season_stats(
+        self,
+        league: LeagueAlias,
+        year: int,
+        season_type: SeasonType,
+        *,
+        category: str | None = None,
+        team_id: str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: str | None,
+    ) -> APIResponse[SeasonStatsList | None]: ...
+    async def list_season_stats(
+        self,
+        league: LeagueAlias,
+        year: int,
+        season_type: SeasonType,
+        *,
+        category: str | None = None,
+        team_id: str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: str | None = None,
+    ) -> APIResponse[Any]:
+        """List every player's season stats
+
+        Every player's totals in one season, a line for each category they have a stat in, as
+        `/players/{player_id}/stats` lists one player's. Lines are ordered by player id, then category,
+        so a player's are next to each other, though a page can end between them.
+
+        **What a line covers.** A line is the player's total for the whole season across every team
+        they had, so a traded player has one line a category, not one a team, and `team_id` is null
+        on every line. The player's `team_id` in `players` is the team they are on today: adding up
+        lines by it credits that team with what its players did elsewhere. `games` is usually every game
+        the player appeared in, not only those they had a stat of that category in: a punter who
+        threw one pass in 15 games has a `passing` line with 15 `games`. In baseball, `batting`,
+        `pitching` and `fielding` lines each count their own games. This list can lag
+        `/players/{player_id}/stats` for a while, so the two can differ after a player's totals
+        change.
+
+        **Who has a line.** Everyone with a stat in the category this season, however little they
+        played. In soccer that includes players who have only been on the bench, with 0 `games`, except
+        in the NWSL, where only players who appeared have a line. In men's college basketball it
+        includes players from outside Division I, whose lines may cover only their games against
+        Division I teams.
+
+        **How current a line is.** `updated_at` is when Statpad last recorded an update to the line; a
+        rare correction can leave it alone. If it is later than the `ended_at` of the player's latest
+        game, the line usually counts that game, but not always: when the source is behind, a line can
+        change after that game only to add the one before it, or to correct an earlier stat. When one
+        game matters, compare `games` with how many the player has played, that one included.
+
+        **404 or an empty list.** 404 means Statpad doesn't hold that season. An empty list means the
+        season exists but has no totals yet, or no player on that `team_id` has a line. With a
+        `category`, it can also mean that nobody has a line in it yet. A `category` the league doesn't
+        have returns 400, and `detail` names the ones it has. Categories are lowercase.
+
+        **Fetching only what changed.** Keep each page's body and its `ETag` under the exact URL you
+        asked for, and send the `ETag` back as `If-None-Match`. A 304 has no body and means your copy
+        of that page is still right. Each page has its own `ETag`. Compression can turn `"abc"` into
+        `W/"abc"`: send back whichever you got. Responses are `Cache-Control: private, no-store`, so
+        an HTTP cache won't keep them for you.
+
+        College football totals cover the whole season, bowls and playoff included, so ask for `REG`.
+        `PST` has no totals there.
+
+        Args:
+            league: The league's alias.
+            year: The year the season starts, so the 2026-27 NBA season is 2026.
+            category: Only lines of this category, such as `passing`. One the league doesn't have returns 400.
+                [Coverage by league](https://statpad.dev/docs/coverage#stat-keys) lists them.
+            team_id: Only players on this team's roster today, with their totals for the whole season, for
+                earlier teams too.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
+            limit: Page size.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/seasons/{year}/{season_type}/player-stats` (`listSeasonStats`)
+        """
+        return await self._client.get(
+            "/v1/{league}/seasons/{year}/{season_type}/player-stats",
+            path_params={"league": league, "year": year, "season_type": season_type},
+            query={"category": category, "team_id": team_id, "cursor": cursor, "limit": limit},
+            if_none_match=if_none_match,
         )
 
 
@@ -1999,8 +2751,9 @@ class AsyncPlayers:
     ) -> APIResponse[Any]:
         """List players or search them by name
 
-        Every player the league's game rosters, team rosters, depth charts, injury reports or season
-        stats hold, or with `search` only those whose name matches.
+        Every player the league's game rosters, team rosters, depth charts, injury reports, season
+        stats or transactions hold, or with `search` only those whose name matches. A player only a
+        transaction names has no team.
 
         Team rosters are kept all year, so MLB and the WNBA list the players on their clubs' rosters
         now, while their games and season stats start with their 2027 seasons. When a league's
@@ -2112,6 +2865,9 @@ class AsyncLeagueNews:
         league: LeagueAlias,
         *,
         team_id: str | None = None,
+        state: Literal["open", "resolved", "all"] | None = None,
+        player_id: str | None = None,
+        since: str | datetime.datetime | None = None,
         cursor: str | None = None,
         limit: int | None = None,
         if_none_match: None = None,
@@ -2122,6 +2878,9 @@ class AsyncLeagueNews:
         league: LeagueAlias,
         *,
         team_id: str | None = None,
+        state: Literal["open", "resolved", "all"] | None = None,
+        player_id: str | None = None,
+        since: str | datetime.datetime | None = None,
         cursor: str | None = None,
         limit: int | None = None,
         if_none_match: str | None,
@@ -2131,17 +2890,27 @@ class AsyncLeagueNews:
         league: LeagueAlias,
         *,
         team_id: str | None = None,
+        state: Literal["open", "resolved", "all"] | None = None,
+        player_id: str | None = None,
+        since: str | datetime.datetime | None = None,
         cursor: str | None = None,
         limit: int | None = None,
         if_none_match: str | None = None,
     ) -> APIResponse[Any]:
-        """List current injuries
+        """List injuries
 
-        Open injuries, each with its latest report. The NFL, NHL, MLB, NBA, WNBA, MLS and NWSL have injury reports, and NCAAF and NCAAB list the players on teams' game availability reports. Other leagues return an empty list.
+        Open injuries, or with `state` those that have ended too, each with its latest report. The NFL, NHL, MLB, NBA, WNBA, MLS and NWSL have injury reports, and NCAAF and NCAAB list the players on teams' game availability reports. Other leagues return an empty list.
 
         Args:
             league: The league's alias.
             team_id: Only this team's injuries.
+            state: `open` lists the current injuries, `resolved` those that have ended and `all` both.
+            player_id: Only this player's injuries.
+            since: Leave out injuries that ended before this time. A date alone, such as `2026-12-23`, is
+                midnight UTC at its start. Open injuries are never left out. An
+                injury with no `resolved_at` counts as ended at the end of `resolved_on`, US Eastern time.
+                To poll for injuries that ended, ask from a few minutes before your last request, since an
+                end can appear in the list a moment after its `resolved_at`.
             cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
             if_none_match: An `ETag` from an earlier response. When it still matches,
@@ -2152,7 +2921,202 @@ class AsyncLeagueNews:
         return await self._client.get(
             "/v1/{league}/injuries",
             path_params={"league": league},
-            query={"team_id": team_id, "cursor": cursor, "limit": limit},
+            query={
+                "team_id": team_id,
+                "state": state,
+                "player_id": player_id,
+                "since": since,
+                "cursor": cursor,
+                "limit": limit,
+            },
+            if_none_match=if_none_match,
+        )
+
+    @overload
+    async def list_injury_reports(
+        self, league: LeagueAlias, injury_id: str, *, if_none_match: None = None
+    ) -> APIResponse[InjuryDesignationList]: ...
+    @overload
+    async def list_injury_reports(
+        self, league: LeagueAlias, injury_id: str, *, if_none_match: str | None
+    ) -> APIResponse[InjuryDesignationList | None]: ...
+    async def list_injury_reports(
+        self, league: LeagueAlias, injury_id: str, *, if_none_match: str | None = None
+    ) -> APIResponse[Any]:
+        """List an injury's reports
+
+        What an injury's reports said over time, oldest first. Reports that repeat the one before are
+        merged into one entry with the times of the first and the last.
+
+        Args:
+            league: The league's alias.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/injuries/{injury_id}/reports` (`listInjuryReports`)
+        """
+        return await self._client.get(
+            "/v1/{league}/injuries/{injury_id}/reports",
+            path_params={"league": league, "injury_id": injury_id},
+            if_none_match=if_none_match,
+        )
+
+    @overload
+    async def list_availability(
+        self,
+        league: LeagueAlias,
+        *,
+        date: str | datetime.date | None = None,
+        tz: str | None = None,
+        from_: str | datetime.datetime | None = None,
+        to: str | datetime.datetime | None = None,
+        team_id: str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: None = None,
+    ) -> APIResponse[TeamAvailabilityPage]: ...
+    @overload
+    async def list_availability(
+        self,
+        league: LeagueAlias,
+        *,
+        date: str | datetime.date | None = None,
+        tz: str | None = None,
+        from_: str | datetime.datetime | None = None,
+        to: str | datetime.datetime | None = None,
+        team_id: str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: str | None,
+    ) -> APIResponse[TeamAvailabilityPage | None]: ...
+    async def list_availability(
+        self,
+        league: LeagueAlias,
+        *,
+        date: str | datetime.date | None = None,
+        tz: str | None = None,
+        from_: str | datetime.datetime | None = None,
+        to: str | datetime.datetime | None = None,
+        team_id: str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: str | None = None,
+    ) -> APIResponse[Any]:
+        """List availability reports by day
+
+        Each team's current availability report for the games in a day or a range, in order of start
+        time and with the away team first. Pass `date`, or both `from` and `to`.
+
+        `players` leaves out `no_designation`, `available` and `exempt` players here, and `counts`
+        includes them. Read a game's own reports for everyone. `limit` counts games, and each has two
+        entries, or one with `team_id`.
+
+        Args:
+            league: The league's alias.
+            date: A schedule day, in the time zone `tz`.
+            tz: IANA time zone that `date` is in. An unknown zone returns 400.
+            from_: Earliest start time, inclusive. Send it with `to`, at most 31 days apart.
+            to: Latest start time, exclusive.
+            team_id: Only this team's entries. The list is empty for an id that isn't one of the teams.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
+            limit: Page size, in games.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/availability` (`listAvailability`)
+        """
+        return await self._client.get(
+            "/v1/{league}/availability",
+            path_params={"league": league},
+            query={
+                "date": date,
+                "tz": tz,
+                "from": from_,
+                "to": to,
+                "team_id": team_id,
+                "cursor": cursor,
+                "limit": limit,
+            },
+            if_none_match=if_none_match,
+        )
+
+    @overload
+    async def get_availability_coverage(
+        self, league: LeagueAlias, *, if_none_match: None = None
+    ) -> APIResponse[AvailabilityCoverage]: ...
+    @overload
+    async def get_availability_coverage(
+        self, league: LeagueAlias, *, if_none_match: str | None
+    ) -> APIResponse[AvailabilityCoverage | None]: ...
+    async def get_availability_coverage(
+        self, league: LeagueAlias, *, if_none_match: str | None = None
+    ) -> APIResponse[Any]:
+        """Get which availability reports a league has
+
+        Whether Statpad reads game availability reports in the league, and from which conferences. Other
+        conferences may publish reports that Statpad doesn't read.
+
+        Args:
+            league: The league's alias.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/availability/coverage` (`getAvailabilityCoverage`)
+        """
+        return await self._client.get(
+            "/v1/{league}/availability/coverage",
+            path_params={"league": league},
+            if_none_match=if_none_match,
+        )
+
+    @overload
+    async def list_player_availability(
+        self,
+        league: LeagueAlias,
+        player_id: str,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: None = None,
+    ) -> APIResponse[PlayerAvailabilityList]: ...
+    @overload
+    async def list_player_availability(
+        self,
+        league: LeagueAlias,
+        player_id: str,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: str | None,
+    ) -> APIResponse[PlayerAvailabilityList | None]: ...
+    async def list_player_availability(
+        self,
+        league: LeagueAlias,
+        player_id: str,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        if_none_match: str | None = None,
+    ) -> APIResponse[Any]:
+        """List a player's availability
+
+        What a player's teams reported about them, newest first. Reports for the same game that give the
+        same status are one entry. A report that leaves the player off adds none.
+
+        Args:
+            league: The league's alias.
+            player_id: The player's `id` from `GET /v1/{league}/players`.
+            cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
+            limit: Page size.
+            if_none_match: An `ETag` from an earlier response. When it still matches,
+                the API answers 304 and the result's `data` is None.
+
+        `GET /v1/{league}/players/{player_id}/availability` (`listPlayerAvailability`)
+        """
+        return await self._client.get(
+            "/v1/{league}/players/{player_id}/availability",
+            path_params={"league": league, "player_id": player_id},
+            query={"cursor": cursor, "limit": limit},
             if_none_match=if_none_match,
         )
 
@@ -2166,11 +3130,20 @@ class AsyncLeagueNews:
     ) -> APIResponse[TransactionList]:
         """List transactions
 
-        Transactions announced at or after `since`, oldest first.
+        Transactions with an `announced_at` at or after `since`, oldest first.
+
+        In `ncaaf` these are reported transfer portal moves, with `type` `portal_entered`,
+        `portal_committed` or `portal_withdrawn`. It's a partial list, not a tracker of who is in the
+        portal now: it leaves out players Statpad can't match to one on their old school's roster, and
+        other moves are missing. A move can also disappear when Statpad finds that it was wrong or can't
+        be matched, so replace a saved list with a full read about once a day. Their `announced_at` is
+        when Statpad stored them, not when the player announced it. They are only on this endpoint: the
+        stream, the changes feeds and webhooks don't carry them.
 
         Args:
             league: The league's alias.
-            since: Earliest announcement time, inclusive.
+            since: The earliest `announced_at` to return, inclusive. In `ncaaf` that is when Statpad stored the
+                move, so the list can include moves from before this time.
             cursor: `next_cursor` from the previous page, sent with the same path and filters as that page. Omit it for the first page.
             limit: Page size.
 
