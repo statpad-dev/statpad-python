@@ -948,9 +948,9 @@ A player's standing in an availability report.
 - `no_designation`: the report doesn't give the player a designation. Most of these players
   can play, but it isn't a statement that this one can: a player who is out for the season can
   have it, once their team stops listing them.
-- `available`: the team said that the player can play. No report has this value today, because
-  the reports Statpad reads don't tell such a player from one the team didn't mention. Both
-  are `no_designation`.
+- `available`: the team said that the player can play. Today only Sun Belt reports have this
+  value. The others don't tell such a player from one the team didn't mention, so there both are
+  `no_designation`.
 - `probable`, `questionable`, `doubtful` and `out`: the team's designation.
 - `game_time_decision`: settled only at the game.
 - `out_first_half`: out for the first half only.
@@ -1203,14 +1203,15 @@ EntityType: TypeAlias = Literal[
     "transaction",
     "roster",
     "depth_chart",
+    "team_availability",
 ]
 """
 The kind of entity a change carries, which fixes the payload schema: `game` Game,
 `live_state` LiveState, `team` Team, `venue` Venue, `season` Season, `season_week`
 SeasonWeek, `player` Player, `game_roster` GameRosterEntry, `play_group` PlayGroup,
 `play` Play, `player_game_stats` PlayerGameStats, `team_game_stats` TeamGameStats,
-`injury` Injury, `transaction` Transaction, `roster` RosterEntry and `depth_chart`
-DepthChart. A deletion's payload is a Tombstone.
+`injury` Injury, `transaction` Transaction, `roster` RosterEntry, `depth_chart`
+DepthChart and `team_availability` TeamAvailability. A deletion's payload is a Tombstone.
 
 """
 
@@ -1244,7 +1245,8 @@ and stats. `league:<alias>` carries the league's shared data: teams, players, ve
 seasons and weeks, plus rosters, injuries, transactions and depth charts. Its snapshot never
 lists transactions, and the stream only announces new ones: subscribe first, keep the
 `transaction` changes that arrive, then load `GET /v1/{league}/transactions?since=` and
-merge the two by `id`.
+merge the two by `id`. `availability:<game id>` carries both teams' availability reports for
+one college game.
 
 """
 
@@ -1296,12 +1298,16 @@ WebhookEventType: TypeAlias = Literal[
     "period.ended",
     "game.final",
     "game.status_changed",
+    "availability.reported",
 ]
 """
 What happened. `game.started` and `game.final` are sent once per game; `period.started` and
 `period.ended` once per period; `score.changed` whenever either score differs from the last
 one sent, corrections included; and `game.status_changed` for any other status move, such as
-`halftime`, `delayed` or `postponed`.
+`halftime`, `delayed` or `postponed`. `availability.reported` is sent when a college team has a
+new version of its availability report for a game, and only to an endpoint that names it in
+`event_types`. A version can now and then go without one, so read the game's report versions
+if you need them all.
 
 """
 
@@ -1350,7 +1356,7 @@ class WebhookEndpoint(TypedDict):
     format: WebhookFormat
     event_types: list[WebhookEventType]
     """
-    The event types sent. Empty means every type.
+    The event types sent. Empty means every type except `availability.reported`, which has to be listed.
     """
     leagues: list[LeagueAlias]
     """
@@ -1614,7 +1620,7 @@ class WebhookEndpointCreate(TypedDict):
     format: NotRequired[WebhookFormat]
     event_types: NotRequired[list[WebhookEventType]]
     """
-    The event types to send. Empty or left out means every type.
+    The event types to send. Empty or left out means every type except `availability.reported`, which has to be listed.
     """
     leagues: NotRequired[list[LeagueAlias]]
     """
@@ -2898,6 +2904,7 @@ EntityPayload: TypeAlias = (
     | Transaction
     | RosterEntry
     | DepthChart
+    | TeamAvailability
     | Tombstone
 )
 """
@@ -2921,7 +2928,7 @@ class Change(TypedDict):
     entity_type: EntityType
     entity_id: str
     """
-    The entity's id. For `game_roster` and `player_game_stats` it is the player's id.
+    The entity's id. For `game_roster` and `player_game_stats` it is the player's id, and for `team_availability` the team's.
     """
     version: Version
     payload_version: int
@@ -2934,7 +2941,7 @@ class Change(TypedDict):
 class WebhookEventData(TypedDict):
     game: Game
     """
-    The game as of `seq`.
+    The game as of `seq`. For `availability.reported`, the game when the event was made.
     """
     live_state: LiveState | None
     """
@@ -2947,6 +2954,10 @@ class WebhookEventData(TypedDict):
     previous: WebhookPrevious | None
     """
     What the game showed just before the update this event came from, whichever events your endpoint received.
+    """
+    availability: NotRequired[TeamAvailability]
+    """
+    For `availability.reported`, the team's entry with its report, as `GET /v1/{league}/games/{game_id}/availability` returns it. Left out of other events.
     """
 
 
@@ -2999,7 +3010,9 @@ class WebhookEvent(TypedDict):
     seq: Seq
     """
     The position in the game's `game:<id>` stream that the event reflects. A later event has a
-    higher seq, and the game's changes endpoint returns what followed it.
+    higher seq, and the game's changes endpoint returns what followed it. For
+    `availability.reported` it is the entry's position in `availability:<id>` instead, so
+    don't order those events with the game's others.
 
     """
     period: int | None
