@@ -609,6 +609,13 @@ class Statistics:
     ) -> APIResponse[Any]:
         """Get a game's box score
 
+        Scores by period, and each team's and player's stats.
+
+        In `mlb`, some codes in the player lines are only in this response, not on the stream, in
+        `/changes` or in webhooks: doubles, triples, stolen bases, hit by pitch, intentional walks,
+        sacrifices and pitching decisions. They can change without a new `version` or `seq`, so poll with
+        `If-None-Match`. [Baseball](https://statpad.dev/docs/baseball#box-score) lists them.
+
         Args:
             league: The league's alias.
             game_id: The game's `id` from `GET /v1/{league}/games`. It works only in the game's own league.
@@ -1064,7 +1071,7 @@ class Players:
         transaction names has no team.
 
         Team rosters are kept all year, so MLB and the WNBA list the players on their clubs' rosters
-        now, while their games and season stats start with their 2027 seasons. When a league's
+        now, while their live games and season stats start with their 2027 seasons. When a league's
         players can't be read, the answer is a 503 whose `Retry-After` says when to try again.
 
         Args:
@@ -2301,6 +2308,13 @@ class AsyncStatistics:
     ) -> APIResponse[Any]:
         """Get a game's box score
 
+        Scores by period, and each team's and player's stats.
+
+        In `mlb`, some codes in the player lines are only in this response, not on the stream, in
+        `/changes` or in webhooks: doubles, triples, stolen bases, hit by pitch, intentional walks,
+        sacrifices and pitching decisions. They can change without a new `version` or `seq`, so poll with
+        `If-None-Match`. [Baseball](https://statpad.dev/docs/baseball#box-score) lists them.
+
         Args:
             league: The league's alias.
             game_id: The game's `id` from `GET /v1/{league}/games`. It works only in the game's own league.
@@ -2756,7 +2770,7 @@ class AsyncPlayers:
         transaction names has no team.
 
         Team rosters are kept all year, so MLB and the WNBA list the players on their clubs' rosters
-        now, while their games and season stats start with their 2027 seasons. When a league's
+        now, while their live games and season stats start with their 2027 seasons. When a league's
         players can't be read, the answer is a 503 whose `Retry-After` says when to try again.
 
         Args:
