@@ -95,7 +95,10 @@ class WithheldPeriodStat(TypedDict):
     """
     `incomplete` when something it needs is missing: a player's name in the plays, some of the
     team's points in a period or, once the game is over, the box score's value. `mismatch` when
-    the periods add up to a different number than the box score has, also once the game is over.
+    the periods add up to a different number than the box score has, also once the game is over. In
+    football it is given too for a category's other stats when the box score has one of the offered
+    counts there, such as an attempt or a catch, and no play gives the player anything in the category.
+    That line can be a teammate's. Yards alone don't bring it, and a stat that is `incomplete` stays so.
 
     """
 
@@ -609,6 +612,24 @@ BaseballAtBatResult: TypeAlias = Literal[
     "catcher_interference",
     "other",
 ]
+
+
+BaseballHitLocation: TypeAlias = Literal[
+    "pitcher",
+    "catcher",
+    "first_base",
+    "second_base",
+    "third_base",
+    "shortstop",
+    "left_field",
+    "left_center",
+    "center_field",
+    "right_center",
+    "right_field",
+]
+
+
+BaseballMultiOutPlay: TypeAlias = Literal["double_play", "triple_play"]
 
 
 class Participant(TypedDict):
@@ -1942,6 +1963,26 @@ class BaseballAtBat(TypedDict):
     """
     result: BaseballAtBatResult | None
     is_complete: bool
+    hit_location: NotRequired[BaseballHitLocation | None]
+    """
+    Where the ball in play went, whoever got the out. It can name the position that fielded it. On a
+    ground rule double it can come from where the ball landed. Null when it isn't known, as when the result
+    names only the fielder who made an error. New values may be added.
+
+    """
+    home_run_distance: NotRequired[int | None]
+    """
+    How far a home run went, in feet, as the at-bat's result says. MLB's own figure can differ. Null when it
+    doesn't say.
+
+    """
+    multi_out_play: NotRequired[BaseballMultiOutPlay | None]
+    """
+    Whether the at-bat's result was a double or triple play, a strikeout with a runner put out on the same
+    play included. Null when it doesn't say so, which doesn't
+    mean only one out was made. New values may be added.
+
+    """
 
 
 class FootballPlay(TypedDict):
@@ -2248,6 +2289,18 @@ class BaseballPitch(TypedDict):
     speed: float | None
     batted_ball: BaseballBattedBall | None
     challenge: BaseballChallenge | None
+    field_x: NotRequired[int | None]
+    """
+    About where a ball in play was fielded or landed, in feet from home plate toward right field, so it is
+    negative toward left field. Null on any other pitch, and when the position isn't known.
+
+    """
+    field_y: NotRequired[int | None]
+    """
+    About where a ball in play was fielded or landed, in feet from home plate toward center field. Null
+    as `field_x` is.
+
+    """
 
 
 class DepthChart(TypedDict):
@@ -2724,8 +2777,9 @@ class BaseballPlay(TypedDict):
     A baseball event. Every baseball play belongs to an at-bat, its `group_id`: the start and end of a half-inning
     and the substitutions before an at-bat belong to the at-bat they precede or end. `pitch` is set on pitches
     only. An at-bat's result is an `at_bat_result` play after the pitch it came on, and carries the runs it
-    scored. Participant roles are pitcher, batter, and on_first, on_second and on_third for the runners on base
-    after the play.
+    scored. Participant roles are pitcher, batter, on_first, on_second and on_third for the runners on base after
+    the play, scorer for each player who scored on it, and on a substitution player_in and player_out, either of
+    which may be missing.
 
     """
 
@@ -2814,9 +2868,10 @@ class Play(TypedDict):
     period_half: PeriodHalf | None
     clock_seconds: int | None
     """
-    Seconds left in the period when the play happened. On an NFL touchdown, usually when the play
-    ended. Null in soccer, whose events carry `soccer.minute` instead. Null in a hockey shootout and
-    in baseball, which have no clock.
+    Seconds left in the period when the play happened. In the NFL that is usually when the play started,
+    or when it ended on a touchdown. In college football it is usually when the play ended, and several
+    plays in a row can share one value. Null in soccer, whose events carry `soccer.minute` instead. Null
+    in a hockey shootout and in baseball, which have no clock.
 
     """
     wall_clock: str | None
